@@ -1,14 +1,14 @@
 # Open questions
 
-Decisions for Julian. Anything in the scaffold that depends on these is a placeholder.
+Decisions still to make. Anything in the repository that depends on these is a
+placeholder. When one is settled, move it to [decisions.md](decisions.md).
 
-1. ~~**Toolchain**~~ — decided 2026-11-28: **Arduino IDE** with the Espressif ESP32 core.
-2. **Coordinator** — 4th ESP32 as a gateway, or the laptop?
-3. **Transport** — ESP-NOW (no router needed), Wi-Fi + MQTT, or HTTP?
-4. **Sensor placement** — one sensor type per node, or a mix?
-5. **Temp/humidity sensor** — BME280 or DHT22?
-6. **Light vs gas** — LDR or MQ-2?
-7. **Dashboard stack** — e.g. Python (Streamlit / FastAPI + web page), Grafana + InfluxDB, or Node-RED?
-8. **Data storage** — live only, CSV log, SQLite, or a time-series DB?
-9. **Power** — USB only, or battery + deep sleep later?
-10. **Schematic tool** — KiCad, Fritzing, or hand-drawn scans?
+| # | Topic | Options | Status |
+|---|---|---|---|
+| 1 | Transport | ESP-NOW (no router), Wi-Fi + MQTT, or HTTP | Research needed |
+| 2 | Data storage | Live only, CSV log, SQLite, or a time-series database | Research needed |
+| 3 | Dashboard framework | Streamlit, Dash, or FastAPI + web page | Open |
+| 4 | Temperature / humidity sensor | BME280 or DHT22 | Open |
+| 5 | Light vs gas sensor | LDR or MQ-2 | Open |
+| 6 | Power | USB only, or battery + deep sleep later | Open |
+| 7 | Schematic tool | KiCad, Fritzing, or hand-drawn scans | Open |

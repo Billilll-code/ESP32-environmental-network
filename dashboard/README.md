@@ -1,3 +1,6 @@
 # dashboard
 
-_Placeholder: contents depend on decisions in [docs/open-questions.md](../docs/open-questions.md)._
+Python dashboard that shows live readings for each node (room).
+
+_Placeholder: the framework is still open. See
+[docs/open-questions.md](../docs/open-questions.md)._

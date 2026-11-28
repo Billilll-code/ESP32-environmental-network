@@ -1,0 +1,11 @@
+# Decisions
+
+Settled project decisions. Add new ones at the bottom and keep the Drive
+project brief in step. Reasons marked _To add_ are for Julian to fill in. Open items are in [open-questions.md](open-questions.md).
+
+| # | Date | Topic | Decision | Reason |
+|---|---|---|---|---|
+| 1 | 2026-11-28 | Toolchain | Arduino IDE with the Espressif ESP32 core | _To add_ |
+| 2 | 2026-11-28 | Coordinator | The laptop, not a 4th ESP32 | _To add_ |
+| 3 | 2026-11-28 | Sensor placement | Every node carries all sensor types | Each node models a different room |
+| 4 | 2026-11-28 | Dashboard stack | Python | _To add_; framework still to choose |
