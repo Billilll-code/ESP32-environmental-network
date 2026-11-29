@@ -9,4 +9,4 @@ project brief in step. Reasons marked _To add_ are still to be filled in. Open i
 | 2 | 2026-11-28 | Coordinator | The laptop, not a 4th ESP32 | _To add_ |
 | 3 | 2026-11-28 | Sensor placement | Every node carries all sensor types | Each node models a different room |
 | 4 | 2026-11-28 | Dashboard stack | Python | _To add_; framework still to choose |
-| 5 | 2026-11-29 | Transport | Wi-Fi + MQTT, with the laptop running Mosquitto as the broker. Nodes publish with PubSubClient; the Python side subscribes with paho-mqtt | _To add_. Topics and payloads in [protocol.md](protocol.md) |
+| 5 | 2026-11-29 | Transport | Wi-Fi + MQTT, with the laptop running Mosquitto as the broker. Nodes publish with PubSubClient; the Python side subscribes with paho-mqtt | Needs no extra hardware because the laptop is already the coordinator, suits a steady stream of small readings, and reports when a node drops off. See [transport-options.md](../research/transport-options.md). Topics and payloads in [protocol.md](protocol.md) |

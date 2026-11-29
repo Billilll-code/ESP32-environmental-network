@@ -4,8 +4,8 @@ Runs on the laptop. It is made of two parts:
 
 1. **Mosquitto**, the MQTT broker that the three sensor nodes publish to.
 2. **Python code** that subscribes to the broker and passes readings to storage
-   and the dashboard (to be written; storage is still open, see
-   [docs/open-questions.md](../docs/open-questions.md)).
+   and the dashboard. Not written yet: storage is not decided (SQLite is the
+   leading option, see [docs/open-questions.md](../docs/open-questions.md)).
 
 Topics and message format: [docs/protocol.md](../docs/protocol.md).
 

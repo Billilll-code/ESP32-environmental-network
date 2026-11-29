@@ -22,6 +22,45 @@ Suggested next steps.
 
 ---
 
+## 2026-11-29, Julian, Restyle README with setup, wiring and how it works
+
+### Overview
+Reorganised the README into the layout used in the project owner's other
+projects: features, hardware components, wiring table, how it works, software
+setup, usage and troubleshooting. Places for photos and diagrams are marked
+"Image to be added", with commented-out image links under `images/`.
+- `README.md`: rewritten
+
+### Bugs
+None.
+
+### Next steps
+- Add the photos and diagrams to `images/`
+- Update the wiring table once the pins are confirmed
+
+## 2026-11-29, Julian, Bring documentation up to date
+
+### Overview
+Audited every document against the current decisions (Wi-Fi + MQTT with
+Mosquitto on the laptop, PubSubClient on the nodes, paho-mqtt on the laptop,
+proposed topics and pins) and fixed stale or missing information. Storage is
+described as SQLite-leaning but not decided.
+- `README.md`: status line and system diagram (coordinator and proposed storage)
+- `docs/architecture.md`: new Storage section; storage and dashboard details
+- `docs/decisions.md`: reason for decision 5, taken from the transport research note
+- `docs/open-questions.md`: storage and temperature sensor status
+- `docs/hardware.md`: link to the proposed pin assignment
+- `CONTRIBUTING.md`: Branches section linking the naming rule
+- `coordinator/README.md`, `dashboard/README.md`, `firmware/README.md`, `hardware/schematics/README.md`, `data/README.md`: current state and plans
+- `.gitignore`: SQLite journal, WAL and `.sqlite3` files
+
+### Bugs
+None.
+
+### Next steps
+- Add reasons for decisions 1, 2 and 4 in `docs/decisions.md`
+- Confirm storage, MQTT topics and pins, then record them in `docs/decisions.md`
+
 ## 2026-11-29, Julian, Add branch naming rule
 
 ### Overview

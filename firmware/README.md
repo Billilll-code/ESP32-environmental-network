@@ -8,6 +8,10 @@ Each sketch lives in its own folder, and the folder name must match the `.ino` n
 |---|---|
 | `sensor_node/` | The 3 sensor nodes |
 
+`sensor_node` reads a BME280, an HC-SR501 PIR and an LDR divider and publishes
+over MQTT. It has not been compiled or run on hardware yet, and its pin numbers
+are the proposal in [docs/architecture.md](../docs/architecture.md#nodes).
+
 ## Setup
 1. Arduino IDE → Settings → *Additional boards manager URLs*:
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`

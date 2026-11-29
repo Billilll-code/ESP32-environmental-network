@@ -15,6 +15,11 @@ Working rules for this project. They apply to people and AI assistants alike.
 The repository is the source of truth for technical detail. Drive documents
 summarise it for readers and link back here.
 
+## Branches
+
+Name each branch after what it is used for, for example `bug-fix_dashboard` or
+`add_database`. The full rule is in [docs/protocol.md](docs/protocol.md#branch-naming).
+
 ## Commits
 
 - Keep each commit to one logical change.

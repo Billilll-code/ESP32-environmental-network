@@ -9,7 +9,7 @@ _Sections marked TBD depend on [open-questions.md](open-questions.md)._
 [Node 2] ─┼── Wi-Fi ── MQTT ──> [ Mosquitto broker :1883 ]
 [Node 3] ─┘   (PubSubClient)          │  envnet/#
                                        ▼
-                             [ Python coordinator / dashboard ] ──> [storage: TBD]
+                             [ Python coordinator / dashboard ] ──> [storage: SQLite, proposed]
                                    (paho-mqtt)
 ```
 
@@ -62,6 +62,14 @@ The laptop needs a fixed LAN IP address so that the nodes can find the broker.
 ## Data format
 JSON over MQTT, one message per reading set. Specified in [protocol.md](protocol.md).
 
+## Storage
+TBD. SQLite is recommended in
+[research/database-options.md](../research/database-options.md) and is the
+leading option, but it is not decided yet (see [open-questions.md](open-questions.md)).
+If it is chosen, the coordinator's Python code writes each message to a single
+`.db` file on the laptop, kept outside the repository and any cloud-synced folder.
+
 ## Dashboard
-Python; framework TBD. Subscribes to the broker with `paho-mqtt` and shows live
-readings per node (room).
+Python; framework TBD (Streamlit, Dash, or FastAPI + web page). Subscribes to
+the broker with `paho-mqtt` and shows live readings per node (room). Node IDs
+(`node1` to `node3`) are mapped to room names in the dashboard, not in the firmware.
