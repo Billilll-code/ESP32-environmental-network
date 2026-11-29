@@ -24,7 +24,8 @@ summarise it for readers and link back here.
 - Never commit secrets. Copy `secrets.h.example` to `secrets.h`; `secrets.h` is gitignored.
 - Do not add AI attribution lines to commit messages.
 - Do not name people or AI assistants in repository files. The only exceptions are
-  the contributor in a `CHANGELOG.md` entry and the author of a research note.
+  the copyright holder in `LICENSE`, the contributor in a `CHANGELOG.md` entry,
+  and the author of a research note.
 
 ## Changelog
 

@@ -25,8 +25,8 @@ Suggested next steps.
 ## 2026-11-29, Julian, Remove personal names from repository files
 
 ### Overview
-Removed names from documentation. Names now appear only as changelog
-contributors and research note authors.
+Removed names from documentation. Names now appear only as the LICENSE
+copyright holder, changelog contributors and research note authors.
 - `CONTRIBUTING.md`: new rule on names; ownership line made neutral
 - `docs/architecture.md`, `docs/decisions.md`, `docs/open-questions.md`, `docs/protocol.md`: names removed
 - `CHANGELOG.md`, `research/transport-options.md`: contributor and author set to the person credited
