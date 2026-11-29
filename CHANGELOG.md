@@ -22,6 +22,21 @@ Suggested next steps.
 
 ---
 
+## 2026-11-29, Claude (for Julian), Add plain-language transport research note
+
+### Overview
+Research note comparing ESP-NOW, Wi-Fi + MQTT and Wi-Fi + HTTP, written for a
+non-technical reader: what each does, pros and cons, architecture diagrams,
+comparison table and glossary.
+- `research/transport-options.md`: new
+- `research/README.md`: index entry
+
+### Bugs
+None.
+
+### Next steps
+- Summarise in the Drive research document
+
 ## 2026-11-29, Claude (for Julian), Add MQTT architecture and sensor node firmware
 
 ### Overview
