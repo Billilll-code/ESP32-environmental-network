@@ -4,16 +4,20 @@ A small wireless sensor network. Three ESP32 sensor nodes each read a set of
 environmental sensors and send their readings to a laptop, which stores them
 and shows them on a live dashboard. Each node represents a different room.
 
-> **Status:** early setup. Architecture and circuit design are in progress.
-> See [docs/architecture.md](docs/architecture.md), [docs/decisions.md](docs/decisions.md)
+> **Status:** early setup. Transport is decided (Wi-Fi + MQTT, Mosquitto on the
+> laptop). A first sensor node sketch and the broker config exist but have not
+> been tested on hardware yet. Circuit design, storage (SQLite is the leading
+> option) and the dashboard framework are still open. See [docs/architecture.md](docs/architecture.md), [docs/decisions.md](docs/decisions.md)
 > and [docs/open-questions.md](docs/open-questions.md).
 
 ## System at a glance
 
 ```
 [Node 1] ─┐
-[Node 2] ─┼── Wi-Fi / MQTT ──> [Laptop: Mosquitto broker] ──> [Python dashboard]
-[Node 3] ─┘
+[Node 2] ─┼── Wi-Fi / MQTT ──> [Laptop: Mosquitto broker] ──> [Python coordinator + dashboard]
+[Node 3] ─┘                                                              │
+                                                                         ▼
+                                                           [storage: SQLite proposed]
 ```
 
 ## Hardware

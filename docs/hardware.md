@@ -3,6 +3,9 @@
 Research notes to support the circuit design. These are datasheet-level
 constraints, not design decisions — verify against the specific modules bought.
 
+The proposed pin assignment that follows from these constraints is in
+[architecture.md](architecture.md#nodes).
+
 ## ESP32-WROOM-32 DevKit
 - GPIO is **3.3 V only** and not 5 V tolerant.
 - Use **ADC1 pins (GPIO32–39)** for analog sensors. ADC2 cannot be read while Wi-Fi is on.

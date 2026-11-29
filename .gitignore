@@ -45,6 +45,10 @@ secrets.h
 data/*.csv
 *.sqlite
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
 
 # --- KiCad backups ---
 *-backups/
