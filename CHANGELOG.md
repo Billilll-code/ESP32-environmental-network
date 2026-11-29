@@ -22,6 +22,22 @@ Suggested next steps.
 
 ---
 
+## 2026-11-29, Julian, Restyle README with setup, wiring and how it works
+
+### Overview
+Reorganised the README into the layout used in the project owner's other
+projects: features, hardware components, wiring table, how it works, software
+setup, usage and troubleshooting. Places for photos and diagrams are marked
+"Image to be added", with commented-out image links under `images/`.
+- `README.md`: rewritten
+
+### Bugs
+None.
+
+### Next steps
+- Add the photos and diagrams to `images/`
+- Update the wiring table once the pins are confirmed
+
 ## 2026-11-29, Julian, Bring documentation up to date
 
 ### Overview

@@ -1,16 +1,30 @@
 # ESP32 Environmental Sensor Network
 
-A small wireless sensor network. Three ESP32 sensor nodes each read a set of
-environmental sensors and send their readings to a laptop, which stores them
-and shows them on a live dashboard. Each node represents a different room.
+A small wireless sensor network. Three ESP32 sensor nodes each read temperature,
+humidity, pressure, motion and light, and send their readings over Wi-Fi to a
+laptop. The laptop runs an MQTT broker, stores the readings and shows them on a
+live Python dashboard. Each node represents a different room.
 
 > **Status:** early setup. Transport is decided (Wi-Fi + MQTT, Mosquitto on the
 > laptop). A first sensor node sketch and the broker config exist but have not
 > been tested on hardware yet. Circuit design, storage (SQLite is the leading
-> option) and the dashboard framework are still open. See [docs/architecture.md](docs/architecture.md), [docs/decisions.md](docs/decisions.md)
-> and [docs/open-questions.md](docs/open-questions.md).
+> option) and the dashboard framework are still open. See
+> [docs/decisions.md](docs/decisions.md) and [docs/open-questions.md](docs/open-questions.md).
 
-## System at a glance
+## Features
+
+- Three identical sensor nodes, one per room, each carrying the full sensor set
+- Temperature, humidity and pressure (BME280), motion (HC-SR501 PIR) and light level (LDR divider)
+- Readings every 10 seconds, plus an instant message whenever motion starts or stops
+- The dashboard sees at once when a node goes offline (MQTT last-will message)
+- No cloud services: everything runs on the local Wi-Fi network and the laptop
+
+## Physical Circuit
+
+<!-- ![One sensor node on a breadboard](images/physical-circuit.png) -->
+_Image to be added: photo of one assembled sensor node._
+
+## System Overview
 
 ```
 [Node 1] ─┐
@@ -20,49 +34,172 @@ and shows them on a live dashboard. Each node represents a different room.
                                                            [storage: SQLite proposed]
 ```
 
-## Hardware
+<!-- ![System overview diagram](images/system-overview.png) -->
+_Image to be added: system overview diagram._
+
+## Hardware Components
 
 Every node carries the full sensor set, so sensors are needed in threes.
 
-| Item | Qty | Notes |
-|---|---|---|
-| ESP32 dev board (ESP32-WROOM-32 DevKit) | 3 (+1 spare) | One per node; the laptop is the coordinator |
-| BME280 (or DHT22) | 3 | Temperature / humidity; BME280 also gives pressure |
-| HC-SR501 PIR motion sensor | 3 | |
-| LDR + 10 kΩ resistor (or MQ-2 gas sensor) | 3 | LDR is simpler to start |
-| Breadboard + jumper wires | 3 sets | |
-| USB cable + 5 V supply | 3 | |
-| Laptop | 1 | Runs the coordinator and dashboard |
+| Component | Quantity | Purpose |
+| --- | --- | --- |
+| ESP32 dev board (ESP32-WROOM-32 DevKit) | 3 (+1 spare) | Microcontroller and Wi-Fi, one per node |
+| BME280 breakout (or DHT22) | 3 | Temperature and humidity; BME280 also gives pressure |
+| HC-SR501 PIR motion sensor | 3 | Motion detection |
+| LDR + 10 kΩ resistor (or MQ-2 gas sensor) | 3 | Light level; LDR is simpler to start |
+| Breadboard + jumper wires | 3 sets | Circuit assembly |
+| USB cable + 5 V supply | 3 | Power and programming |
+| Laptop | 1 | Runs the MQTT broker, coordinator and dashboard |
 
-Wiring notes and pin constraints: [docs/hardware.md](docs/hardware.md).
+> Make sure the breakout really is a BME280 and not a BMP280, which looks the
+> same but has no humidity sensor. The firmware prints a warning if it cannot
+> find the sensor.
 
-## Repository layout
+## Wiring
+
+Per node. _These pins are a proposal and still to be confirmed in the circuit
+design._ The reasons behind them are in [docs/hardware.md](docs/hardware.md).
+
+| ESP32 Pin | Component | Component Pin | Function |
+| --- | --- | --- | --- |
+| 3V3 | BME280 | VCC | Power |
+| GND | BME280 | GND | Ground |
+| GPIO21 | BME280 | SDA | I²C data |
+| GPIO22 | BME280 | SCL | I²C clock |
+| VIN (5 V) | HC-SR501 | VCC | Power (needs 4.5–20 V) |
+| GND | HC-SR501 | GND | Ground |
+| GPIO27 | HC-SR501 | OUT | Motion output (3.3 V high) |
+| 3V3 | LDR divider | Top leg | Divider supply |
+| GPIO34 | LDR divider | Midpoint | Light level (analog) |
+| GND | LDR divider | Bottom leg | Ground |
+
+> ESP32 pins are 3.3 V only. Analog sensors must use an ADC1 pin (GPIO32–39),
+> because ADC2 pins cannot be read while Wi-Fi is on.
+
+## Circuit Diagram
+
+<!-- ![Circuit diagram of one sensor node](images/circuit-diagram.png) -->
+_Image to be added: breadboard or circuit diagram of one sensor node._
+
+### Schematic View
+
+<!-- ![Schematic of one sensor node](images/schematic.png) -->
+_Image to be added: schematic of one sensor node. The schematic tool is still open._
+
+## How It Works
+
+1. Each node connects to the Wi-Fi network and then to the Mosquitto broker on
+   the laptop, using the laptop's fixed IP address.
+2. On connecting, the node publishes `online` to `envnet/<node>/status`. It also
+   leaves a last-will message, so the broker publishes `offline` for it if the
+   node drops off the network.
+3. Every 10 seconds the node reads the BME280 and the LDR divider and publishes
+   one JSON message to `envnet/<node>/telemetry`:
+   ```json
+   {"node": "node1", "seq": 42, "uptime_ms": 421337, "temp_c": 22.41, "rh_pct": 48.2,
+    "pressure_hpa": 1013.6, "light_mv": 1874, "motion": true, "rssi_dbm": -61}
+   ```
+4. Whenever the PIR output changes, the node publishes to `envnet/<node>/motion`
+   straight away, without waiting for the next telemetry message.
+5. The Python code on the laptop subscribes to `envnet/#`, stamps each message
+   with the laptop's time (the nodes have no clock), and passes it to storage and
+   the dashboard.
+
+The light reading is the voltage at the divider midpoint. With the LDR as the
+top leg and the 10 kΩ resistor as the bottom leg:
+
+```
+V_out = 3.3 V × 10 kΩ / (R_LDR + 10 kΩ)
+```
+
+The LDR's resistance falls in brighter light, so `V_out` rises with light in this
+arrangement. Swapping the two legs reverses that.
+
+> The HC-SR501 needs 30–60 seconds to settle after power-on, so expect some false
+> motion at first. Its onboard potentiometers set the sensitivity and how long the
+> output stays high.
+
+Full topic list and payload fields: [docs/protocol.md](docs/protocol.md).
+Architecture: [docs/architecture.md](docs/architecture.md).
+
+## Software
+
+### Dependencies
+
+- [Arduino IDE](https://www.arduino.cc/en/software) (2.x) with the Espressif ESP32 core
+- PubSubClient library by Nick O'Leary (MQTT)
+- Adafruit BME280 Library (installs Adafruit Unified Sensor and Adafruit BusIO)
+- [Mosquitto](https://mosquitto.org/download/) MQTT broker on the laptop
+- Python 3 with `paho-mqtt` (see [coordinator/requirements.txt](coordinator/requirements.txt))
+
+### Installation
+
+1. **Broker:** install Mosquitto on the laptop, open port 1883 in the firewall and
+   give the laptop a fixed IP address. Step by step: [coordinator/README.md](coordinator/README.md).
+2. **Firmware:** add the ESP32 board URL to the Arduino IDE and install the
+   libraries. Step by step: [firmware/README.md](firmware/README.md).
+3. In `firmware/sensor_node/`, copy `secrets.h.example` to `secrets.h`. Fill in
+   the Wi-Fi details, set `MQTT_HOST` to the laptop's IP address, and give each
+   board its own `NODE_ID` (`node1`, `node2`, `node3`).
+   > `secrets.h` is gitignored, so Wi-Fi passwords never end up in the repository.
+4. Open [sensor_node.ino](firmware/sensor_node/sensor_node.ino), select
+   **ESP32 Dev Module** and the board's port, and click Upload.
+5. Repeat steps 3 and 4 for each node.
+
+### Usage
+
+Start the broker on the laptop, then run the test listener:
+
+```
+pip install -r coordinator/requirements.txt
+python coordinator/mqtt_listen.py
+```
+
+Power the nodes. Each one appears as `online`, then sends a telemetry line every
+10 seconds. The dashboard will replace the listener once it is written.
+
+## Troubleshooting
+
+| Problem | Possible Cause | Solution |
+| --- | --- | --- |
+| Node never connects to Wi-Fi | 5 GHz network or wrong password | The ESP32 only supports 2.4 GHz; check `WIFI_SSID` and `WIFI_PASSWORD` |
+| Node prints `MQTT connect failed, state -2` | Broker unreachable | Check `MQTT_HOST`, that Mosquitto runs with `-c mosquitto.conf`, and the firewall rule |
+| Node prints `state 5` | Broker requires a password | Set `MQTT_USER` / `MQTT_PASSWORD` in `secrets.h` |
+| Listener works on the laptop but nodes cannot connect | Firewall or different networks | Allow port 1883 on a *Private* network; keep nodes and laptop off guest Wi-Fi |
+| `BME280 not found` | Wiring, address or a BMP280 | Check SDA/SCL; the firmware tries 0x76 and 0x77; check the chip is a BME280 |
+| `temp_c` is `null` | BME280 not answering | As above |
+| Motion triggers on its own after power-on | PIR warm-up | Wait 30–60 s after powering the node |
+| Light reading stuck near 0 or 3300 mV | Divider wiring | Check the LDR and 10 kΩ resistor meet at GPIO34 |
+| No serial port in the Arduino IDE | Missing USB driver | Install the CP210x or CH340 driver, depending on the board |
+
+## Repository Layout
 
 ```
 firmware/sensor_node/   Sensor node sketch (Arduino IDE)
 coordinator/            Laptop side: Mosquitto config and Python receiver
 dashboard/              Dashboard that displays the readings (Python)
 hardware/schematics/    Circuit schematics, breadboard layouts, datasheets
-docs/                   Architecture, hardware notes, decisions, open questions
+docs/                   Architecture, protocol, hardware notes, decisions, open questions
 research/               Research notes, one file per topic
 data/                   Local sensor logs (not committed)
 tests/                  Tests for the Python code
 ```
 
 Readable, shareable documents (project brief, research summaries) live in the
-project's Google Drive folder. See [CONTRIBUTING.md](CONTRIBUTING.md) for what
-goes where.
-
-## Getting started
-
-Firmware is built with the Arduino IDE and the Espressif ESP32 core. Setup
-steps: [firmware/README.md](firmware/README.md).
+project's Google Drive folder.
 
 ## Contributing
 
-Working rules (commits, changelog, research notes, decisions):
+Working rules (branches, commits, changelog, research notes, decisions):
 [CONTRIBUTING.md](CONTRIBUTING.md). Change history: [CHANGELOG.md](CHANGELOG.md).
+
+## References
+
+- [Espressif Arduino-ESP32 documentation](https://docs.espressif.com/projects/arduino-esp32/en/latest/)
+- [Mosquitto documentation](https://mosquitto.org/documentation/)
+- [Eclipse Paho MQTT Python client](https://eclipse.dev/paho/files/paho.mqtt.python/html/)
+- Research notes in [research/](research/), with their own source lists
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
