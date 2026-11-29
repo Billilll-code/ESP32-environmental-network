@@ -40,3 +40,4 @@ What we should do, and why.
 | Topic | File | Status |
 |---|---|---|
 | Transport options (ESP-NOW, Wi-Fi + MQTT, HTTP) | [transport-options.md](transport-options.md) | Done; MQTT chosen 2026-11-29 |
+| Database options (CSV, SQLite, InfluxDB, TimescaleDB, MongoDB) | [database-options.md](database-options.md) | Done; SQLite recommended, not yet decided |
