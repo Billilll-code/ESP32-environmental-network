@@ -22,6 +22,35 @@ Suggested next steps.
 
 ---
 
+## 2026-11-29, Claude (for Julian), Add MQTT architecture and sensor node firmware
+
+### Overview
+Recorded the transport decision (Wi-Fi + MQTT, Mosquitto broker on the laptop)
+and added a first MQTT sensor node sketch. Topic layout and pin choices are
+proposals for Julian to confirm.
+- `docs/decisions.md`: decision 5, transport
+- `docs/open-questions.md`: transport removed; topic layout and pins added as "proposed"
+- `docs/architecture.md`: MQTT system diagram, transport, coordinator, proposed pins
+- `docs/protocol.md`: new; topics, JSON payloads, timestamps
+- `firmware/sensor_node/sensor_node.ino`: reads BME280, PIR and LDR, publishes over MQTT with a last-will status
+- `firmware/sensor_node/secrets.h.example`: broker address, optional MQTT login, node ID
+- `firmware/README.md`: library list and how to check a node
+- `coordinator/mosquitto.conf`, `coordinator/mqtt_listen.py`, `coordinator/requirements.txt`: new; broker config and a test listener
+- `coordinator/README.md`: Windows broker setup, firewall, fixed IP, troubleshooting
+- `README.md`: system diagram and layout updated
+- `.gitignore`: Mosquitto data and password files
+
+### Bugs
+None known. The sketch has not been compiled with the ESP32 core or run on
+hardware yet. `mosquitto.conf` and `mqtt_listen.py` were tested against
+Mosquitto 2.0.18 on Linux.
+
+### Next steps
+- Julian to confirm the topic layout (`docs/protocol.md`) and pins (`docs/architecture.md`)
+- Compile and flash one node; check it with `mqtt_listen.py`
+- Set up a DHCP reservation for the laptop
+- Choose the dashboard framework and storage
+
 ## 2026-11-28, Julian, Organise repository and add working rules
 
 ### Overview
