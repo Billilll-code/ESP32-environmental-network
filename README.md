@@ -12,7 +12,7 @@ and shows them on a live dashboard. Each node represents a different room.
 
 ```
 [Node 1] ─┐
-[Node 2] ─┼──(transport: TBD)──> [Laptop: coordinator] ──> [Python dashboard]
+[Node 2] ─┼── Wi-Fi / MQTT ──> [Laptop: Mosquitto broker] ──> [Python dashboard]
 [Node 3] ─┘
 ```
 
@@ -36,7 +36,7 @@ Wiring notes and pin constraints: [docs/hardware.md](docs/hardware.md).
 
 ```
 firmware/sensor_node/   Sensor node sketch (Arduino IDE)
-coordinator/            Laptop-side receiver (Python)
+coordinator/            Laptop side: Mosquitto config and Python receiver
 dashboard/              Dashboard that displays the readings (Python)
 hardware/schematics/    Circuit schematics, breadboard layouts, datasheets
 docs/                   Architecture, hardware notes, decisions, open questions

@@ -57,3 +57,7 @@ fp-info-cache
 Thumbs.db
 *.swp
 .idea/
+
+# --- Mosquitto (coordinator) ---
+mosquitto-data/
+passwords.txt

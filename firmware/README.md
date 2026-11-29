@@ -14,6 +14,16 @@ Each sketch lives in its own folder, and the folder name must match the `.ino` n
 2. Boards Manager → install **esp32 by Espressif Systems**.
 3. Select board **ESP32 Dev Module** and the right serial port.
 4. In each sketch folder, copy `secrets.h.example` to `secrets.h` and fill it in.
-5. Install the sensor libraries with Library Manager (list to be added once sensors are confirmed).
+   For the sensor node, set a different `NODE_ID` (`node1`, `node2`, `node3`) on each
+   board and set `MQTT_HOST` to the laptop's IP address.
+5. Install these libraries with Library Manager:
+   - **PubSubClient** by Nick O'Leary (MQTT)
+   - **Adafruit BME280 Library** (accept the prompt to install Adafruit Unified Sensor and Adafruit BusIO)
+
+## Checking a node
+Open the Serial Monitor at 115200 baud. A working node prints `MQTT connected`,
+then one telemetry line every 10 s. On the laptop, `coordinator/mqtt_listen.py`
+shows the same messages arriving at the broker. Topics and payloads:
+[docs/protocol.md](../docs/protocol.md).
 
 Your USB-serial driver may be needed (CP210x or CH340, depending on the DevKit).

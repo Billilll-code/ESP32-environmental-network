@@ -23,6 +23,9 @@ summarise it for readers and link back here.
 - Add a body when the reason for the change is not obvious.
 - Never commit secrets. Copy `secrets.h.example` to `secrets.h`; `secrets.h` is gitignored.
 - Do not add AI attribution lines to commit messages.
+- Do not name people or AI assistants in repository files. The only exceptions are
+  the copyright holder in `LICENSE`, the contributor in a `CHANGELOG.md` entry,
+  and the author of a research note.
 
 ## Changelog
 
@@ -45,7 +48,7 @@ format described there. Commit the changelog entry together with the change.
    date, the decision and the reason.
 3. Update the decisions table in the Drive project brief to match.
 
-Julian owns architecture and circuit design decisions.
+Architecture and circuit design decisions are made by the project owner.
 
 ## Firmware
 

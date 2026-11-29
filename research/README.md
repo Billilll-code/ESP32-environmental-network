@@ -39,4 +39,4 @@ What we should do, and why.
 ## Index
 | Topic | File | Status |
 |---|---|---|
-| _None yet_ | | |
+| Transport options (ESP-NOW, Wi-Fi + MQTT, HTTP) | [transport-options.md](transport-options.md) | Done; MQTT chosen 2026-11-29 |
