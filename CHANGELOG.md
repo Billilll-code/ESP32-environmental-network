@@ -22,6 +22,19 @@ Suggested next steps.
 
 ---
 
+## 2026-11-29, Julian, Add branch naming rule
+
+### Overview
+Added a rule that branches are named by what they are used for, for example
+`bug-fix_dashboard` or `add_database`.
+- `docs/protocol.md`: new "Branch naming" section, separate from the MQTT spec
+
+### Bugs
+None.
+
+### Next steps
+None.
+
 ## 2026-11-29, Julian, Add database options research note
 
 ### Overview
