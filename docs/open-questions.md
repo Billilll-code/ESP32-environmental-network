@@ -11,4 +11,4 @@ placeholder. When one is settled, move it to [decisions.md](decisions.md).
 | 4 | Light vs gas sensor | LDR or MQ-2 | Open; the sensor node sketch assumes LDR |
 | 5 | Power | USB only, or battery + deep sleep later | Open |
 | 6 | Schematic tool | KiCad, Fritzing, or hand-drawn scans | Open |
-| 7 | MQTT topic layout and node pins | As proposed in [protocol.md](protocol.md) and [architecture.md](architecture.md) | Proposed 2026-11-29; for Julian to confirm |
+| 7 | MQTT topic layout and node pins | As proposed in [protocol.md](protocol.md) and [architecture.md](architecture.md) | Proposed 2026-11-29; to be confirmed |

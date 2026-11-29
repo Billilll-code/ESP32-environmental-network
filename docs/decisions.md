@@ -1,7 +1,7 @@
 # Decisions
 
 Settled project decisions. Add new ones at the bottom and keep the Drive
-project brief in step. Reasons marked _To add_ are for Julian to fill in. Open items are in [open-questions.md](open-questions.md).
+project brief in step. Reasons marked _To add_ are still to be filled in. Open items are in [open-questions.md](open-questions.md).
 
 | # | Date | Topic | Decision | Reason |
 |---|---|---|---|---|

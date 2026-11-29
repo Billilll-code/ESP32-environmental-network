@@ -1,6 +1,6 @@
 # MQTT protocol
 
-_Proposal for Julian to review. Topic names, payload fields and intervals are
+_Proposal, still to be reviewed. Topic names, payload fields and intervals are
 suggestions and can change before the dashboard is written._
 
 ## Broker

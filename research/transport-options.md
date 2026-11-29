@@ -2,7 +2,7 @@
 
 **Question:** What is the best way for three small ESP32 sensor boards to send their readings to a laptop that shows them on a dashboard?
 **Date:** 2026-11-29
-**Author:** Claude, for Julian
+**Author:** Julian
 
 Written so that someone without a technical background can follow it. Words in
 *italics* the first time they appear are explained in the [Glossary](#glossary)

@@ -1,6 +1,6 @@
 # Architecture
 
-_Owned by Julian. Sections marked TBD depend on [open-questions.md](open-questions.md)._
+_Sections marked TBD depend on [open-questions.md](open-questions.md)._
 
 ## System overview
 
@@ -25,7 +25,7 @@ so the nodes never talk to the dashboard directly.
   still open.
 - Telemetry every 10 s, plus an immediate message when motion starts or stops.
 - Power: USB. Battery and deep sleep are TBD.
-- Proposed pin assignment (for Julian to confirm in the circuit design):
+- Proposed pin assignment (to be confirmed in the circuit design):
 
   | Signal | ESP32 pin | Why |
   |---|---|---|

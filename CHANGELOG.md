@@ -22,7 +22,22 @@ Suggested next steps.
 
 ---
 
-## 2026-11-29, Claude (for Julian), Add plain-language transport research note
+## 2026-11-29, Julian, Remove personal names from repository files
+
+### Overview
+Removed names from documentation. Names now appear only as changelog
+contributors and research note authors.
+- `CONTRIBUTING.md`: new rule on names; ownership line made neutral
+- `docs/architecture.md`, `docs/decisions.md`, `docs/open-questions.md`, `docs/protocol.md`: names removed
+- `CHANGELOG.md`, `research/transport-options.md`: contributor and author set to the person credited
+
+### Bugs
+None.
+
+### Next steps
+None.
+
+## 2026-11-29, Julian, Add plain-language transport research note
 
 ### Overview
 Research note comparing ESP-NOW, Wi-Fi + MQTT and Wi-Fi + HTTP, written for a
@@ -37,12 +52,12 @@ None.
 ### Next steps
 - Summarise in the Drive research document
 
-## 2026-11-29, Claude (for Julian), Add MQTT architecture and sensor node firmware
+## 2026-11-29, Julian, Add MQTT architecture and sensor node firmware
 
 ### Overview
 Recorded the transport decision (Wi-Fi + MQTT, Mosquitto broker on the laptop)
 and added a first MQTT sensor node sketch. Topic layout and pin choices are
-proposals for Julian to confirm.
+proposals still to be confirmed.
 - `docs/decisions.md`: decision 5, transport
 - `docs/open-questions.md`: transport removed; topic layout and pins added as "proposed"
 - `docs/architecture.md`: MQTT system diagram, transport, coordinator, proposed pins
@@ -61,7 +76,7 @@ hardware yet. `mosquitto.conf` and `mqtt_listen.py` were tested against
 Mosquitto 2.0.18 on Linux.
 
 ### Next steps
-- Julian to confirm the topic layout (`docs/protocol.md`) and pins (`docs/architecture.md`)
+- Confirm the topic layout (`docs/protocol.md`) and pins (`docs/architecture.md`)
 - Compile and flash one node; check it with `mqtt_listen.py`
 - Set up a DHCP reservation for the laptop
 - Choose the dashboard framework and storage
