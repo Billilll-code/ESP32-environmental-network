@@ -98,3 +98,20 @@ with `configTime()`, which needs internet access on the Wi-Fi network.
 
 If a payload changes in a way that breaks the dashboard, add a `"v": 2` field
 and keep the old fields until the dashboard handles both.
+
+---
+
+# Branch naming
+
+Name each branch after what it is used for: a short verb for the kind of work,
+an underscore, then the part of the project it touches.
+
+| Branch | Used for |
+|---|---|
+| `bug-fix_dashboard` | Fixing a bug in the dashboard |
+| `add_database` | Adding a database for storing readings |
+| `add_branch-naming-rule` | Adding this rule |
+
+- Use lowercase letters, digits and hyphens. Join words within each part with a
+  hyphen, and separate the two parts with one underscore.
+- Keep one purpose per branch. Unrelated work goes on its own branch.
