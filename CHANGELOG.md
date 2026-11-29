@@ -35,6 +35,25 @@ None.
 ### Next steps
 None.
 
+## 2026-11-29, Julian, Add database options research note
+
+### Overview
+Research note comparing CSV files, SQLite, InfluxDB, PostgreSQL + TimescaleDB
+and MongoDB for storing node readings, written for a non-technical reader:
+expected data volume, how each fits the MQTT architecture, pros and cons,
+comparison table, recommendation (SQLite) and glossary.
+- `research/database-options.md`: new
+- `research/README.md`: index entry
+- `docs/open-questions.md`: data storage status updated
+
+### Bugs
+None.
+
+### Next steps
+- Confirm the storage choice and record it in `docs/decisions.md`
+- Write the MQTT-to-SQLite logger in `coordinator/`
+- Summarise in the Drive research document
+
 ## 2026-11-29, Julian, Remove personal names from repository files
 
 ### Overview
