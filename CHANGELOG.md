@@ -22,6 +22,23 @@ Suggested next steps.
 
 ---
 
+## 2026-11-30, Julian, Add dashboard framework research
+
+### Overview
+Compared five ways to build the dashboard (Streamlit, Dash, NiceGUI, Flask or
+FastAPI with a hand-written page, Grafana) against what the Live, History and
+Health pages need. Streamlit is recommended; the choice is still open.
+- `research/dashboard-frameworks.md`: new
+- `research/README.md`: added to the index
+- `docs/open-questions.md`: question 2 links the research
+
+### Bugs
+None.
+
+### Next steps
+- Choose the dashboard framework and record it in `docs/decisions.md`
+- Build the ingest service and SQLite schema on `add_database`
+
 ## 2026-11-29, Julian, Restyle README with setup, wiring and how it works
 
 ### Overview

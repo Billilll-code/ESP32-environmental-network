@@ -41,3 +41,4 @@ What we should do, and why.
 |---|---|---|
 | Transport options (ESP-NOW, Wi-Fi + MQTT, HTTP) | [transport-options.md](transport-options.md) | Done; MQTT chosen 2026-11-29 |
 | Database options (CSV, SQLite, InfluxDB, TimescaleDB, MongoDB) | [database-options.md](database-options.md) | Done; SQLite recommended, not yet decided |
+| Dashboard frameworks (Streamlit, Dash, NiceGUI, Flask/FastAPI, Grafana) | [dashboard-frameworks.md](dashboard-frameworks.md) | Done; Streamlit recommended, not yet decided |
