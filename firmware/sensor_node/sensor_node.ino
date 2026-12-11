@@ -26,6 +26,7 @@ const int PIN_LDR     = 34;  // ADC1 channel, works while Wi-Fi is on
 const unsigned long TELEMETRY_INTERVAL_MS = 10000;
 const unsigned long WIFI_RETRY_MS         = 5000;
 const unsigned long MQTT_RETRY_MS         = 5000;
+const unsigned long BME_RETRY_MS          = 30000;  // look for a missing BME280 again
 
 // ---- Topics -----------------------------------------------------------------
 const char *TOPIC_ROOT = "envnet/" NODE_ID;
@@ -44,6 +45,7 @@ bool motionSinceLast = false; // latched until the next telemetry message
 unsigned long lastTelemetry = 0;
 unsigned long lastWifiAttempt = 0;
 unsigned long lastMqttAttempt = 0;
+unsigned long lastBmeAttempt = 0;
 
 // ---- Sensors ----------------------------------------------------------------
 
@@ -115,6 +117,10 @@ void publishTelemetry() {
     tempC = bme.readTemperature();
     rhPct = bme.readHumidity();
     pressureHpa = bme.readPressure() / 100.0f;
+    if (isnan(tempC)) {
+      Serial.println("BME280 stopped answering");
+      bmeOk = false;  // look for it again
+    }
   }
   uint32_t lightMv = analogReadMilliVolts(PIN_LDR);
 
@@ -171,6 +177,14 @@ void loop() {
   }
 
   unsigned long now = millis();
+
+  // A BME280 that was missing at boot (or came loose) is picked up again
+  // without a reset.
+  if (!bmeOk && now - lastBmeAttempt >= BME_RETRY_MS) {
+    lastBmeAttempt = now;
+    bmeOk = beginBme();
+  }
+
   if (now - lastTelemetry >= TELEMETRY_INTERVAL_MS) {
     lastTelemetry = now;
     publishTelemetry();

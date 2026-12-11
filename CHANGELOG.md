@@ -37,6 +37,7 @@ be tested before the hardware is soldered. Streamlit recorded as decision 6.
 - `start.bat`, `start-demo.bat`, `stop.bat`: new, start and stop everything with one double-click on Windows
 - `.gitattributes`: keep Windows line endings in `.bat` files
 - `docs/hardware.md`, `README.md`, `firmware/sensor_node/sensor_node.ino`: boards identified as the 30-pin DOIT ESP32 DevKit V1; pinout added, no pin changes needed
+- `firmware/sensor_node/sensor_node.ino`: looks for a missing BME280 again every 30 s, so one connected after boot is picked up without a reset
 - `start.bat`: refuses to reuse the Mosquitto Windows service when it only listens on localhost, which blocked the real node (MQTT state -2)
 - `README.md`, `coordinator/README.md`, `dashboard/README.md`, `tests/README.md`: how to run it
 - `docs/architecture.md`, `docs/protocol.md`, `docs/decisions.md`, `docs/open-questions.md`, `research/README.md`: updated
