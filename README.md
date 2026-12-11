@@ -7,8 +7,9 @@ live Python dashboard. Each node represents a different room.
 
 > **Status:** early setup. Transport is decided (Wi-Fi + MQTT, Mosquitto on the
 > laptop). A first sensor node sketch and the broker config exist but have not
-> been tested on hardware yet. Circuit design, storage (SQLite is the leading
-> option) and the dashboard framework are still open. See
+> been tested on hardware yet. Readings are stored in SQLite and shown on a
+> Streamlit dashboard, both tested with simulated nodes. Circuit design is still
+> open. See
 > [docs/decisions.md](docs/decisions.md) and [docs/open-questions.md](docs/open-questions.md).
 
 ## Features
@@ -130,7 +131,8 @@ Architecture: [docs/architecture.md](docs/architecture.md).
 - PubSubClient library by Nick O'Leary (MQTT)
 - Adafruit BME280 Library (installs Adafruit Unified Sensor and Adafruit BusIO)
 - [Mosquitto](https://mosquitto.org/download/) MQTT broker on the laptop
-- Python 3 with `paho-mqtt` (see [coordinator/requirements.txt](coordinator/requirements.txt))
+- Python 3.11 or newer with `paho-mqtt` (see [coordinator/requirements.txt](coordinator/requirements.txt))
+  and Streamlit (see [dashboard/requirements.txt](dashboard/requirements.txt))
 
 ### Installation
 
@@ -148,15 +150,23 @@ Architecture: [docs/architecture.md](docs/architecture.md).
 
 ### Usage
 
-Start the broker on the laptop, then run the test listener:
+Start the broker on the laptop, then, from the repository root, start the
+ingest service (stores every reading) and the dashboard, each in its own
+terminal:
 
 ```
-pip install -r coordinator/requirements.txt
-python coordinator/mqtt_listen.py
+pip install -r coordinator/requirements.txt -r dashboard/requirements.txt
+python coordinator/ingest.py
+streamlit run dashboard/app.py
 ```
 
-Power the nodes. Each one appears as `online`, then sends a telemetry line every
-10 seconds. The dashboard will replace the listener once it is written.
+The dashboard opens at <http://localhost:8501>. Power the nodes, or run
+`python coordinator/fake_nodes.py` to simulate three nodes without hardware.
+Name the rooms with `python coordinator/set_room.py node1 Kitchen`.
+
+The database is stored outside the repository (`%LOCALAPPDATA%\envnet\envnet.db`
+on Windows), because OneDrive can corrupt a SQLite file while it is being written.
+`coordinator/mqtt_listen.py` still prints raw messages for debugging.
 
 ## Troubleshooting
 
@@ -176,8 +186,8 @@ Power the nodes. Each one appears as `online`, then sends a telemetry line every
 
 ```
 firmware/sensor_node/   Sensor node sketch (Arduino IDE)
-coordinator/            Laptop side: Mosquitto config and Python receiver
-dashboard/              Dashboard that displays the readings (Python)
+coordinator/            Laptop side: Mosquitto config, ingest service, SQLite schema
+dashboard/              Streamlit dashboard that displays the readings
 hardware/schematics/    Circuit schematics, breadboard layouts, datasheets
 docs/                   Architecture, protocol, hardware notes, decisions, open questions
 research/               Research notes, one file per topic

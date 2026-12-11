@@ -1,14 +1,39 @@
 # dashboard
 
-Python dashboard that shows live readings for each node (room).
+Streamlit dashboard that shows the readings from each node (room). It reads the
+SQLite database that [coordinator/ingest.py](../coordinator/ingest.py) writes and
+never talks to MQTT itself, so readings are stored even while the dashboard is
+closed. Framework comparison: [research/dashboard-frameworks.md](../research/dashboard-frameworks.md).
 
-_Placeholder: not written yet. The framework is still open (Streamlit, Dash, or
-FastAPI + web page), see [docs/open-questions.md](../docs/open-questions.md)._
+## Running it
 
-Planned behaviour:
-- Subscribe to the Mosquitto broker on the laptop with `paho-mqtt` (`envnet/#`).
-- Show the latest telemetry per node, motion events, and which nodes are online
-  (from the retained `status` topic).
-- Map node IDs (`node1` to `node3`) to room names here, not in the firmware.
+From the repository root, with `ingest.py` running:
 
-Topics and payloads: [docs/protocol.md](../docs/protocol.md).
+```
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+Then open <http://localhost:8501>. To try it without hardware, also run
+`python coordinator/fake_nodes.py`.
+
+## Pages
+
+| Page | Shows |
+|---|---|
+| Live | A card per room: temperature, humidity, pressure, light, motion, online/offline, time since the last reading. Refreshes every 2 s |
+| History | Charts of each quantity over 1 hour, 6 hours, 24 hours or 7 days, rooms overlaid, motion underneath, and a CSV download. Ranges over 1 hour are averaged per minute or per 10 minutes |
+| Health | Messages received and lost (gaps in `seq`), reboots, online/offline changes and Wi-Fi signal over the last 24 hours |
+
+A node shows as *silent* when it is online but has sent no reading for 30 s.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `app.py` | The Streamlit app |
+| `queries.py` | The SQL queries, kept apart so they can be tested without Streamlit |
+| `requirements.txt` | Python packages (`streamlit`, `pandas`) |
+
+Room names come from the database's `nodes` table, not the firmware; set them
+with `python coordinator/set_room.py node1 Kitchen`.

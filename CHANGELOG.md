@@ -22,6 +22,31 @@ Suggested next steps.
 
 ---
 
+## 2026-12-11, Julian, Add SQLite storage and Streamlit dashboard
+
+### Overview
+Readings are now stored and shown. An ingest service subscribes to `envnet/#`
+and writes every message into SQLite (one table per MQTT topic, plus room
+names). A Streamlit dashboard reads the database and has Live, History and
+Health pages. A fake-node script publishes simulated readings so everything can
+be tested before the hardware is soldered. Streamlit recorded as decision 6.
+- `coordinator/schema.sql`, `envnet_db.py`, `ingest.py`, `set_room.py`, `fake_nodes.py`: new
+- `dashboard/app.py`, `queries.py`, `requirements.txt`: new
+- `tests/test_ingest.py`: new, 14 tests using recorded messages
+- `.streamlit/config.toml`: new, turns off Streamlit's usage statistics
+- `README.md`, `coordinator/README.md`, `dashboard/README.md`, `tests/README.md`: how to run it
+- `docs/architecture.md`, `docs/protocol.md`, `docs/decisions.md`, `docs/open-questions.md`, `research/README.md`: updated
+
+### Bugs
+None known. Tested end to end with Mosquitto, the ingest service, three
+simulated nodes and the dashboard; stopping the simulated nodes shows them as
+offline through the broker's last-will message.
+
+### Next steps
+- Confirm SQLite as the storage decision (open question 1)
+- Test with the real sensor nodes once the BME280 is soldered
+- Run the ingest service automatically when the laptop starts
+
 ## 2026-11-30, Julian, Add dashboard framework research
 
 ### Overview

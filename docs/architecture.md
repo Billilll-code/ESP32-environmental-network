@@ -63,13 +63,15 @@ The laptop needs a fixed LAN IP address so that the nodes can find the broker.
 JSON over MQTT, one message per reading set. Specified in [protocol.md](protocol.md).
 
 ## Storage
-TBD. SQLite is recommended in
-[research/database-options.md](../research/database-options.md) and is the
-leading option, but it is not decided yet (see [open-questions.md](open-questions.md)).
-If it is chosen, the coordinator's Python code writes each message to a single
-`.db` file on the laptop, kept outside the repository and any cloud-synced folder.
+SQLite ([research/database-options.md](../research/database-options.md)).
+`coordinator/ingest.py` subscribes to `envnet/#` and writes one row per message
+into a single `.db` file on the laptop, kept outside the repository and any
+cloud-synced folder. Tables are in `coordinator/schema.sql`: one per MQTT topic
+(`telemetry`, `motion_events`, `status_events`) plus `nodes` for room names.
+Times are the laptop's arrival time in Unix milliseconds, UTC.
 
 ## Dashboard
-Python; framework TBD (Streamlit, Dash, or FastAPI + web page). Subscribes to
-the broker with `paho-mqtt` and shows live readings per node (room). Node IDs
-(`node1` to `node3`) are mapped to room names in the dashboard, not in the firmware.
+Streamlit ([research/dashboard-frameworks.md](../research/dashboard-frameworks.md)).
+Reads only from SQLite and never subscribes to MQTT itself; Live, History and
+Health pages. Node IDs (`node1` to `node3`) are mapped to room names in the
+`nodes` table, not in the firmware.
