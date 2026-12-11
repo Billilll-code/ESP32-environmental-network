@@ -1,0 +1,3 @@
+# Streamlit settings for dashboard/app.py (run from the repository root).
+[browser]
+gatherUsageStats = false

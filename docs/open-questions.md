@@ -5,8 +5,7 @@ placeholder. When one is settled, move it to [decisions.md](decisions.md).
 
 | # | Topic | Options | Status |
 |---|---|---|---|
-| 1 | Data storage | Live only, CSV log, SQLite, or a time-series database | Researched in [database-options.md](../research/database-options.md); SQLite recommended and currently preferred; not yet decided |
-| 2 | Dashboard framework | Streamlit, Dash, NiceGUI, Flask/FastAPI + web page, or Grafana | Researched in [dashboard-frameworks.md](../research/dashboard-frameworks.md); Streamlit recommended; not yet decided |
+| 1 | Data storage | Live only, CSV log, SQLite, or a time-series database | SQLite recommended in [database-options.md](../research/database-options.md) and now used by the ingest service and dashboard; to be confirmed as a decision |
 | 3 | Temperature / humidity sensor | BME280 or DHT22 | Open; BME280 preferred, and the sensor node sketch assumes it |
 | 4 | Light vs gas sensor | LDR or MQ-2 | Open; the sensor node sketch assumes LDR |
 | 5 | Power | USB only, or battery + deep sleep later | Open |

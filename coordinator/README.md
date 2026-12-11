@@ -3,9 +3,9 @@
 Runs on the laptop. It is made of two parts:
 
 1. **Mosquitto**, the MQTT broker that the three sensor nodes publish to.
-2. **Python code** that subscribes to the broker and passes readings to storage
-   and the dashboard. Not written yet: storage is not decided (SQLite is the
-   leading option, see [docs/open-questions.md](../docs/open-questions.md)).
+2. **`ingest.py`**, which subscribes to the broker and writes every message into
+   a SQLite database. The dashboard ([dashboard/](../dashboard/)) only reads that
+   database.
 
 Topics and message format: [docs/protocol.md](../docs/protocol.md).
 
@@ -14,8 +14,35 @@ Topics and message format: [docs/protocol.md](../docs/protocol.md).
 | File | Purpose |
 |---|---|
 | `mosquitto.conf` | Broker config: listens on port 1883 on the LAN |
+| `ingest.py` | Stores every message in SQLite, stamped with the laptop's time (UTC) |
+| `schema.sql` | Database tables: `nodes`, `telemetry`, `motion_events`, `status_events` |
+| `envnet_db.py` | Opens the database (shared with the dashboard) and picks its location |
+| `set_room.py` | Names the room a node is in, as shown on the dashboard |
+| `fake_nodes.py` | Simulates the sensor nodes, for testing without hardware |
 | `mqtt_listen.py` | Prints every message from the nodes; use it to test the setup |
 | `requirements.txt` | Python packages (`paho-mqtt`) |
+
+## Storing readings
+
+```powershell
+python ingest.py                 # keep running whenever the nodes are on
+python fake_nodes.py             # optional: simulated node1..node3
+python set_room.py node1 Kitchen # name the rooms (run without arguments to list them)
+```
+
+The database lives outside the repository by default, because OneDrive or
+Dropbox can corrupt a SQLite file while it is being written:
+
+| System | Default location |
+|---|---|
+| Windows | `%LOCALAPPDATA%\envnet\envnet.db` |
+| macOS / Linux | `~/.local/share/envnet/envnet.db` |
+
+Set the `ENVNET_DB` environment variable (or pass `--db`) to use another file.
+Open it with [DB Browser for SQLite](https://sqlitebrowser.org/) to look around.
+A message that does not match [docs/protocol.md](../docs/protocol.md) is logged
+and skipped, so one faulty node cannot stop ingest. A node ID seen for the first
+time is added with its ID as the room name.
 
 ## Setting up the broker (Windows)
 

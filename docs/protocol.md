@@ -23,7 +23,8 @@ All topics share the root `envnet/`, followed by the node ID.
 | `envnet/<node_id>/motion` | Node | Each time the PIR output changes | No | JSON, see below |
 
 Node IDs are short, lowercase, and fixed per board: `node1`, `node2`, `node3`.
-Map IDs to room names in the dashboard, not in the firmware, so moving a node to
+Map IDs to room names in the database's `nodes` table (`coordinator/set_room.py`),
+not in the firmware, so moving a node to
 another room needs no reflashing.
 
 Useful subscriptions:
