@@ -22,6 +22,39 @@ Suggested next steps.
 
 ---
 
+## 2026-12-11, Julian, Run on real hardware and tidy up the repository
+
+### Overview
+Changes from bringing up the first real node, plus a review of the whole
+repository. The node runs on a 30-pin DOIT ESP32 DevKit V1 with a BMP280 (the
+sensors turned out to be BMP280, not BME280: no humidity).
+- `start.bat`, `start-demo.bat`, `stop.bat`: new; start and stop broker, ingest and dashboard with one double-click. Demo mode uses its own database
+- `.gitattributes`: keep Windows line endings in `.bat` files
+- `firmware/sensor_node/sensor_node.ino`: detects a BMP280 or BME280 and sends `rh_pct` as `null` for a BMP280; looks for a missing sensor again every 30 s
+- `dashboard/app.py`: one card per node heard from in the last 15 minutes, three to a row; older nodes are listed with a toggle to show them; charts with no data (humidity on a BMP280) are left out
+- `coordinator/ingest.py`: a retained status the broker replays is not stored again
+- `coordinator/fake_nodes.py`: clears its retained status when it stops; stops cleanly on SIGTERM
+- `coordinator/set_room.py`: `--remove` deletes a node and its readings
+- `tests/test_ingest.py`: 2 new tests (16 in total)
+- `docs/hardware.md`: board pinout; BMP280 notes, including CSB and SDO wiring
+- `README.md`: status, system overview, wiring (BMP280, CSB, SDO), dashboard section, next steps (including a node housing), troubleshooting
+- `docs/architecture.md`, `docs/open-questions.md`, `docs/protocol.md`, `firmware/README.md`, `coordinator/README.md`, `dashboard/README.md`, `hardware/schematics/README.md`: brought up to date
+
+### Bugs
+- Node could not connect (MQTT state -2): the Mosquitto Windows service was
+  running in localhost-only mode and `start.bat` reused it. `start.bat` now
+  stops with instructions when it finds that service.
+- BMP280 not found: the firmware only looked for a BME280 (fixed), and the
+  6-pin board needs CSB tied to 3V3 for I²C (documented).
+- Simulated nodes stayed on the Live page after testing: fixed by the demo
+  database, the retained-status cleanup and the 15-minute card rule.
+
+### Next steps
+- Build nodes 2 and 3
+- Design a housing for the nodes (open question 8)
+- Draw the schematic and add the README images
+- Confirm SQLite, the pins and the topic layout as decisions (open questions 1 and 7)
+
 ## 2026-12-11, Julian, Add SQLite storage and Streamlit dashboard
 
 ### Overview

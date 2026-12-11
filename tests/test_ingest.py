@@ -106,3 +106,14 @@ def test_history_buckets_average_readings(conn):
     ingest.handle_message(conn, "envnet/node1/telemetry", telemetry(1, temp_c=22.0), T0 + 10_000)
     df = queries.history(conn, T0, bucket_s=60)
     assert len(df) == 1 and df["temp_c"].iloc[0] == pytest.approx(21.0)
+
+
+def test_retained_status_is_not_stored_twice(conn):
+    ingest.handle_message(conn, "envnet/node1/status", b"online", T0)
+    assert ingest.handle_message(conn, "envnet/node1/status", b"online", T0 + 1, retained=True) == "skipped: retained duplicate"
+    assert ingest.handle_message(conn, "envnet/node1/status", b"offline", T0 + 2, retained=True) == "status_events"
+    assert conn.execute("SELECT COUNT(*) FROM status_events").fetchone()[0] == 2
+
+
+def test_empty_retained_clear_is_skipped(conn):
+    assert ingest.handle_message(conn, "envnet/node1/status", b"", T0, retained=True).startswith("skipped")

@@ -24,6 +24,8 @@ import queries  # noqa: E402
 
 REFRESH_S = 2
 STALE_S = 30  # no reading for this long: show the node as silent
+ACTIVE_S = 15 * 60  # nodes not heard from for this long get no card
+CARDS_PER_ROW = 3
 
 QUANTITIES = {
     "temp_c": "Temperature (°C)",
@@ -52,7 +54,7 @@ def open_db():
 
 
 @st.fragment(run_every=REFRESH_S)
-def live_cards():
+def live_cards(show_all: bool):
     conn = open_db()
     df = queries.latest(conn, now_ms())
     conn.close()
@@ -60,24 +62,43 @@ def live_cards():
         st.info("No nodes yet. Start ingest.py, then power a node or run fake_nodes.py.")
         return
 
-    cols = st.columns(len(df))
-    for col, row in zip(cols, df.itertuples()):
-        with col.container(border=True):
-            online = row.status == "online"
-            stale = pd.isna(row.age_s) or row.age_s > STALE_S
-            badge = "🟢 online" if online and not stale else ("🟠 silent" if online else "🔴 offline")
-            st.subheader(row.room)
-            st.caption(f"{row.node_id} · {badge}")
-            st.metric("Temperature", fmt(row.temp_c, "{:.1f} °C"))
-            st.metric("Humidity", fmt(row.rh_pct, "{:.0f} % RH"))
-            st.metric("Pressure", fmt(row.pressure_hpa, "{:.1f} hPa"))
-            st.metric("Light", fmt(row.light_mv, "{:.0f} mV"))
-            if online and not stale:
-                st.markdown("**Motion now**" if row.motion_now == 1 else "No motion")
-            else:
-                st.markdown("Motion unknown")
-            age = "never" if pd.isna(row.age_s) else f"{row.age_s:.0f} s ago"
-            st.caption(f"Last reading {age} · Wi-Fi {fmt(row.rssi_dbm, '{:.0f} dBm')}")
+    # One card per node that sent a reading recently. Nodes seen only long ago
+    # (a board that was retired, or a test) are listed, not shown. Telemetry
+    # arrives every 10 s, so a working node is always well inside this window.
+    active = df["age_s"] <= ACTIVE_S
+    shown = df if show_all else df[active]
+    hidden = df[~active]
+    st.caption(f"{int(active.sum())} of {len(df)} known node(s) active.")
+    if shown.empty:
+        st.info("No node has sent anything in the last 15 minutes. Is ingest.py running and are the nodes powered?")
+    rows = [shown.iloc[i:i + CARDS_PER_ROW] for i in range(0, len(shown), CARDS_PER_ROW)]
+    for chunk in rows:
+        for col, row in zip(st.columns(CARDS_PER_ROW), chunk.itertuples()):
+            node_card(col, row)
+    if not show_all and not hidden.empty:
+        names = ", ".join(r.node_id if r.room == r.node_id else f"{r.room} ({r.node_id})"
+                          for r in hidden.itertuples())
+        st.caption(f"Not seen in the last 15 minutes: {names}. "
+                   "Remove one for good with `python coordinator/set_room.py --remove <node_id>`.")
+
+
+def node_card(col, row):
+    with col.container(border=True):
+        online = row.status == "online"
+        stale = pd.isna(row.age_s) or row.age_s > STALE_S
+        badge = "🟢 online" if online and not stale else ("🟠 silent" if online else "🔴 offline")
+        st.subheader(row.room)
+        st.caption(f"{row.node_id} · {badge}")
+        st.metric("Temperature", fmt(row.temp_c, "{:.1f} °C"))
+        st.metric("Humidity", fmt(row.rh_pct, "{:.0f} % RH"))
+        st.metric("Pressure", fmt(row.pressure_hpa, "{:.1f} hPa"))
+        st.metric("Light", fmt(row.light_mv, "{:.0f} mV"))
+        if online and not stale:
+            st.markdown("**Motion now**" if row.motion_now == 1 else "No motion")
+        else:
+            st.markdown("Motion unknown")
+        age = "never" if pd.isna(row.age_s) else f"{row.age_s:.0f} s ago"
+        st.caption(f"Last reading {age} · Wi-Fi {fmt(row.rssi_dbm, '{:.0f} dBm')}")
 
 
 def line_chart(df: pd.DataFrame, column: str, title: str):
@@ -103,8 +124,9 @@ def fmt(value, pattern: str) -> str:
 
 def live_page():
     st.title("Live")
+    show_all = st.toggle("Show nodes not seen recently", value=False)
     st.caption(f"Refreshes every {REFRESH_S} s.")
-    live_cards()
+    live_cards(show_all)
 
 
 def history_page():
@@ -125,7 +147,11 @@ def history_page():
 
     for column, title in QUANTITIES.items():
         st.subheader(title)
-        line_chart(df, column, title)
+        if df[column].isna().all():
+            st.caption("No readings in this range. A BMP280 has no humidity sensor."
+                       if column == "rh_pct" else "No readings in this range.")
+        else:
+            line_chart(df, column, title)
 
     st.subheader("Motion")
     starts = motion[motion["motion"] == 1]
@@ -154,6 +180,7 @@ def health_page():
     conn.close()
 
     st.subheader("Messages")
+    links = links[links["received"] > 0]  # only nodes heard from in this window
     links["lost %"] = (100 * links["lost"] / (links["received"] + links["lost"]).where(lambda s: s > 0)).round(1)
     st.dataframe(
         links.rename(columns={"node_id": "node"}),

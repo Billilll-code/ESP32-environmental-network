@@ -67,9 +67,9 @@ sample across several messages that can arrive separately.
 | `node` | string | | Same as the node ID in the topic |
 | `seq` | integer | | Counts up from 0 at boot. A gap means lost messages; a drop to 0 means a reboot |
 | `uptime_ms` | integer | ms | `millis()` on the node |
-| `temp_c` | number or `null` | °C | BME280. `null` if the sensor did not answer |
-| `rh_pct` | number or `null` | % RH | BME280 |
-| `pressure_hpa` | number or `null` | hPa | BME280 |
+| `temp_c` | number or `null` | °C | BMP280 or BME280. `null` if the sensor did not answer |
+| `rh_pct` | number or `null` | % RH | BME280 only; always `null` with a BMP280 |
+| `pressure_hpa` | number or `null` | hPa | BMP280 or BME280 |
 | `light_mv` | integer | mV | LDR divider voltage at the ADC pin (calibrated by `analogReadMilliVolts`). Whether it rises or falls with light depends on the divider wiring |
 | `motion` | boolean | | `true` if the PIR output was high at any time since the previous telemetry message |
 | `rssi_dbm` | integer | dBm | Wi-Fi signal strength at the node |

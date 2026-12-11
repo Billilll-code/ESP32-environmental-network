@@ -28,6 +28,7 @@ Topics and message format: [docs/protocol.md](../docs/protocol.md).
 python ingest.py                 # keep running whenever the nodes are on
 python fake_nodes.py             # optional: simulated node1..node3
 python set_room.py node1 Kitchen # name the rooms (run without arguments to list them)
+python set_room.py --remove node3 # delete a node and all its readings
 ```
 
 The database lives outside the repository by default, because OneDrive or
@@ -43,6 +44,10 @@ Open it with [DB Browser for SQLite](https://sqlitebrowser.org/) to look around.
 A message that does not match [docs/protocol.md](../docs/protocol.md) is logged
 and skipped, so one faulty node cannot stop ingest. A node ID seen for the first
 time is added with its ID as the room name.
+
+`start-demo.bat` keeps simulated readings in a separate database (`demo.db` next
+to `envnet.db`), and `fake_nodes.py` clears its retained status from the broker
+when it stops, so simulated nodes never show up in the real data.
 
 ## Setting up the broker (Windows)
 

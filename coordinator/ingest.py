@@ -37,11 +37,14 @@ def ensure_node(conn: sqlite3.Connection, node_id: str) -> None:
     )
 
 
-def handle_message(conn: sqlite3.Connection, topic: str, payload: bytes, received_at: int) -> str:
+def handle_message(conn: sqlite3.Connection, topic: str, payload: bytes, received_at: int,
+                   retained: bool = False) -> str:
     """Write one MQTT message to the database.
 
     Returns the table written to, or a reason the message was skipped.
     Bad messages are logged and skipped so one faulty node cannot stop ingest.
+    retained is True for a status the broker replays on (re)connect; it is
+    stored only if it differs from the last status stored for that node.
     """
     parts = topic.split("/")
     if len(parts) != 3 or parts[0] != "envnet" or not parts[1]:
@@ -52,7 +55,13 @@ def handle_message(conn: sqlite3.Connection, topic: str, payload: bytes, receive
     try:
         if kind == "status":
             if text not in ("online", "offline"):
-                return "skipped: bad status"
+                return "skipped: bad status"  # also an empty retained-clear message
+            if retained:
+                last = conn.execute(
+                    "SELECT status FROM status_events WHERE node_id = ? "
+                    "ORDER BY received_at DESC, id DESC LIMIT 1", (node_id,)).fetchone()
+                if last and last[0] == text:
+                    return "skipped: retained duplicate"
             ensure_node(conn, node_id)
             conn.execute(
                 "INSERT INTO status_events (received_at, node_id, status) VALUES (?, ?, ?)",
@@ -125,7 +134,7 @@ def main():
         client.subscribe(TOPIC)
 
     def on_message(client, userdata, msg):
-        result = handle_message(conn, msg.topic, msg.payload, now_ms())
+        result = handle_message(conn, msg.topic, msg.payload, now_ms(), retained=msg.retain)
         log.debug("%s -> %s", msg.topic, result)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="envnet-ingest")
