@@ -30,7 +30,7 @@ transport decision has its full reasons from the research note.
 - `docs/decisions.md`: decision 5 reasons expanded; new decisions 7 (SQLite) and 8 (topics and pins)
 - `docs/open-questions.md`: questions 1 and 7 removed
 - `docs/architecture.md`, `docs/protocol.md`, `research/README.md`: point to the decisions
-- `images/physical-circuit.png`: was a 3.5 MB JPEG with a .png name and the phone's location in its metadata; now a real PNG, 1600 px wide, with no metadata
+- `images/physical-circuit.png`: was a 3.5 MB JPEG with a .png name and the phone's location in its metadata; now a real PNG, 1024 px wide (about 0.9 MB), with no metadata
 
 ### Bugs
 None.
