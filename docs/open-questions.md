@@ -6,7 +6,7 @@ placeholder. When one is settled, move it to [decisions.md](decisions.md).
 | # | Topic | Options | Status |
 |---|---|---|---|
 | 1 | Data storage | Live only, CSV log, SQLite, or a time-series database | SQLite recommended in [database-options.md](../research/database-options.md) and now used by the ingest service and dashboard; to be confirmed as a decision |
-| 3 | Temperature / humidity sensor | BME280 or DHT22 | Open; BME280 preferred, and the sensor node sketch assumes it |
+| 3 | Humidity sensor | Go without, replace the BMP280s with BME280s, or add a separate humidity sensor (DHT22, AHT20, SHT31) | Open; the sensors in hand are BMP280 (no humidity). The firmware handles BMP280 and BME280 |
 | 4 | Light vs gas sensor | LDR or MQ-2 | Open; the sensor node sketch assumes LDR |
 | 5 | Power | USB only, or battery + deep sleep later | Open |
 | 6 | Schematic tool | KiCad, Fritzing, or hand-drawn scans | Open |

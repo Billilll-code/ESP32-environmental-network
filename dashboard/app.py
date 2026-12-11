@@ -125,7 +125,11 @@ def history_page():
 
     for column, title in QUANTITIES.items():
         st.subheader(title)
-        line_chart(df, column, title)
+        if df[column].isna().all():
+            st.caption("No readings in this range. A BMP280 has no humidity sensor."
+                       if column == "rh_pct" else "No readings in this range.")
+        else:
+            line_chart(df, column, title)
 
     st.subheader("Motion")
     starts = motion[motion["motion"] == 1]

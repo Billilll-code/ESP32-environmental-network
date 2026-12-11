@@ -25,6 +25,7 @@ Then open <http://localhost:8501>. To try it without hardware, also run
 | History | Charts of each quantity over 1 hour, 6 hours, 24 hours or 7 days, rooms overlaid, motion underneath, and a CSV download. Ranges over 1 hour are averaged per minute or per 10 minutes |
 | Health | Messages received and lost (gaps in `seq`), reboots, online/offline changes and Wi-Fi signal over the last 24 hours |
 
+With a BMP280 (no humidity sensor) humidity shows as "–" and its chart is left out.
 A node shows as *silent* when it is online but has sent no reading for 30 s.
 
 ## Files

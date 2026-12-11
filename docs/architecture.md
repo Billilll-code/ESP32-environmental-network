@@ -19,9 +19,9 @@ so the nodes never talk to the dashboard directly.
 
 ## Nodes
 - Three ESP32-WROOM-32 DevKit nodes, each representing one room.
-- Every node carries the full sensor set. The firmware sketch currently assumes
-  BME280 (temperature, humidity, pressure), HC-SR501 PIR motion, and an LDR
-  divider; see [open-questions.md](open-questions.md) for the sensor choices
+- Every node carries the full sensor set: a BMP280 (temperature, pressure;
+  the firmware also accepts a BME280, which adds humidity), HC-SR501 PIR motion,
+  and an LDR divider; see [open-questions.md](open-questions.md) for the sensor choices
   still open.
 - Telemetry every 10 s, plus an immediate message when motion starts or stops.
 - Power: USB. Battery and deep sleep are TBD.
@@ -29,12 +29,12 @@ so the nodes never talk to the dashboard directly.
 
   | Signal | ESP32 pin | Why |
   |---|---|---|
-  | BME280 SDA | GPIO21 | Default I²C pins |
-  | BME280 SCL | GPIO22 | Default I²C pins |
+  | BMP280 SDA | GPIO21 | Default I²C pins |
+  | BMP280 SCL | GPIO22 | Default I²C pins |
   | PIR OUT | GPIO27 | Plain GPIO, not a strapping or flash pin |
   | LDR divider midpoint | GPIO34 | ADC1, so it works while Wi-Fi is on; input-only is fine |
 
-  Supply: BME280 and LDR divider from 3.3 V, PIR from 5 V (VIN). See
+  Supply: BMP280 and LDR divider from 3.3 V, PIR from 5 V (VIN). See
   [hardware.md](hardware.md) for the constraints behind these choices.
 
 ## Transport

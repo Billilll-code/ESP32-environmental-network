@@ -1,4 +1,4 @@
-// Sensor node firmware: reads a BME280, an HC-SR501 PIR and an LDR divider,
+// Sensor node firmware: reads a BMP280 or BME280, an HC-SR501 PIR and an LDR divider,
 // and publishes the readings to the Mosquitto broker on the laptop over MQTT.
 // Topics and payloads: docs/protocol.md.
 //
@@ -6,12 +6,14 @@
 // Board: "ESP32 Dev Module" or "DOIT ESP32 DEVKIT V1" (esp32 core by Espressif).
 // Wiring is for the 30-pin DOIT DevKit V1 layout, see docs/hardware.md.
 // Libraries (Library Manager): PubSubClient (Nick O'Leary),
-//   Adafruit BME280 Library (installs Adafruit Unified Sensor and BusIO too).
+//   Adafruit BMP280 Library and Adafruit BME280 Library (both install
+//   Adafruit Unified Sensor and BusIO too).
 
 #include <WiFi.h>
 #include <Wire.h>
 #include <PubSubClient.h>
 #include <Adafruit_BME280.h>
+#include <Adafruit_BMP280.h>
 #include <math.h>
 
 #include "secrets.h"  // copy secrets.h.example to secrets.h; never commit it
@@ -26,7 +28,7 @@ const int PIN_LDR     = 34;  // ADC1 channel, works while Wi-Fi is on
 const unsigned long TELEMETRY_INTERVAL_MS = 10000;
 const unsigned long WIFI_RETRY_MS         = 5000;
 const unsigned long MQTT_RETRY_MS         = 5000;
-const unsigned long BME_RETRY_MS          = 30000;  // look for a missing BME280 again
+const unsigned long BME_RETRY_MS          = 30000;  // look for a missing BMP/BME280 again
 
 // ---- Topics -----------------------------------------------------------------
 const char *TOPIC_ROOT = "envnet/" NODE_ID;
@@ -37,8 +39,12 @@ char topicMotion[48];
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 Adafruit_BME280 bme;
+Adafruit_BMP280 bmp(&Wire);
 
-bool bmeOk = false;
+// Which pressure sensor answered. The two boards look alike and share pins and
+// addresses; the BMP280 has no humidity sensor, so rh_pct is sent as null.
+enum PressureSensor { SENSOR_NONE, SENSOR_BME280, SENSOR_BMP280 };
+PressureSensor envSensor = SENSOR_NONE;
 uint32_t seq = 0;
 bool pirState = false;        // current PIR output
 bool motionSinceLast = false; // latched until the next telemetry message
@@ -49,14 +55,19 @@ unsigned long lastBmeAttempt = 0;
 
 // ---- Sensors ----------------------------------------------------------------
 
-bool beginBme() {
-  // Breakouts use 0x76 or 0x77 depending on the SDO pin.
+PressureSensor beginEnvSensor() {
+  // Breakouts use 0x76 or 0x77 depending on the SDO pin. Each library checks
+  // the chip ID (BME280 0x60, BMP280 0x58), so only the right one succeeds.
   if (bme.begin(0x76, &Wire) || bme.begin(0x77, &Wire)) {
-    Serial.println("BME280 found");
-    return true;
+    Serial.println("BME280 found (temperature, humidity, pressure)");
+    return SENSOR_BME280;
   }
-  Serial.println("BME280 not found (check wiring, address, or BMP280 mislabel)");
-  return false;
+  if (bmp.begin(0x76) || bmp.begin(0x77)) {
+    Serial.println("BMP280 found (temperature, pressure; no humidity)");
+    return SENSOR_BMP280;
+  }
+  Serial.println("No BME280 or BMP280 found (check wiring and solder joints)");
+  return SENSOR_NONE;
 }
 
 // Appends ,"key":value to buf, or ,"key":null if the value is not a number.
@@ -113,14 +124,17 @@ void publishMotion(bool motion) {
 
 void publishTelemetry() {
   float tempC = NAN, rhPct = NAN, pressureHpa = NAN;
-  if (bmeOk) {
+  if (envSensor == SENSOR_BME280) {
     tempC = bme.readTemperature();
     rhPct = bme.readHumidity();
     pressureHpa = bme.readPressure() / 100.0f;
-    if (isnan(tempC)) {
-      Serial.println("BME280 stopped answering");
-      bmeOk = false;  // look for it again
-    }
+  } else if (envSensor == SENSOR_BMP280) {
+    tempC = bmp.readTemperature();
+    pressureHpa = bmp.readPressure() / 100.0f;
+  }
+  if (envSensor != SENSOR_NONE && isnan(tempC)) {
+    Serial.println("Temperature/pressure sensor stopped answering");
+    envSensor = SENSOR_NONE;  // look for it again
   }
   uint32_t lightMv = analogReadMilliVolts(PIN_LDR);
 
@@ -154,7 +168,7 @@ void setup() {
   pinMode(PIN_PIR, INPUT);
   analogSetPinAttenuation(PIN_LDR, ADC_11db);  // full 0-3.3 V range
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-  bmeOk = beginBme();
+  envSensor = beginEnvSensor();
 
   WiFi.mode(WIFI_STA);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
@@ -178,11 +192,11 @@ void loop() {
 
   unsigned long now = millis();
 
-  // A BME280 that was missing at boot (or came loose) is picked up again
+  // A sensor that was missing at boot (or came loose) is picked up again
   // without a reset.
-  if (!bmeOk && now - lastBmeAttempt >= BME_RETRY_MS) {
+  if (envSensor == SENSOR_NONE && now - lastBmeAttempt >= BME_RETRY_MS) {
     lastBmeAttempt = now;
-    bmeOk = beginBme();
+    envSensor = beginEnvSensor();
   }
 
   if (now - lastTelemetry >= TELEMETRY_INTERVAL_MS) {

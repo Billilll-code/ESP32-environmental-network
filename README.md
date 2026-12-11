@@ -15,7 +15,7 @@ live Python dashboard. Each node represents a different room.
 ## Features
 
 - Three identical sensor nodes, one per room, each carrying the full sensor set
-- Temperature, humidity and pressure (BME280), motion (HC-SR501 PIR) and light level (LDR divider)
+- Temperature and pressure (BMP280; a BME280 adds humidity), motion (HC-SR501 PIR) and light level (LDR divider)
 - Readings every 10 seconds, plus an instant message whenever motion starts or stops
 - The dashboard sees at once when a node goes offline (MQTT last-will message)
 - No cloud services: everything runs on the local Wi-Fi network and the laptop
@@ -45,16 +45,16 @@ Every node carries the full sensor set, so sensors are needed in threes.
 | Component | Quantity | Purpose |
 | --- | --- | --- |
 | ESP32 dev board (30-pin DOIT ESP32 DevKit V1, ESP32-WROOM-32) | 3 (+1 spare) | Microcontroller and Wi-Fi, one per node |
-| BME280 breakout (or DHT22) | 3 | Temperature and humidity; BME280 also gives pressure |
+| BMP280 breakout (or BME280) | 3 | Temperature and pressure; a BME280 also gives humidity |
 | HC-SR501 PIR motion sensor | 3 | Motion detection |
 | LDR + 10 kΩ resistor (or MQ-2 gas sensor) | 3 | Light level; LDR is simpler to start |
 | Breadboard + jumper wires | 3 sets | Circuit assembly |
 | USB cable + 5 V supply | 3 | Power and programming |
 | Laptop | 1 | Runs the MQTT broker, coordinator and dashboard |
 
-> Make sure the breakout really is a BME280 and not a BMP280, which looks the
-> same but has no humidity sensor. The firmware prints a warning if it cannot
-> find the sensor.
+> The BMP280 and BME280 look the same and use the same pins. The firmware detects
+> which one is fitted and prints it at boot. With a BMP280, humidity is sent as
+> `null` and the dashboard shows "–".
 
 ## Wiring
 
@@ -63,10 +63,10 @@ design._ The reasons behind them are in [docs/hardware.md](docs/hardware.md).
 
 | ESP32 Pin | Component | Component Pin | Function |
 | --- | --- | --- | --- |
-| 3V3 | BME280 | VCC | Power |
-| GND | BME280 | GND | Ground |
-| GPIO21 | BME280 | SDA | I²C data |
-| GPIO22 | BME280 | SCL | I²C clock |
+| 3V3 | BMP280 | VCC | Power |
+| GND | BMP280 | GND | Ground |
+| GPIO21 | BMP280 | SDA | I²C data |
+| GPIO22 | BMP280 | SCL | I²C clock |
 | VIN (5 V) | HC-SR501 | VCC | Power (needs 4.5–20 V) |
 | GND | HC-SR501 | GND | Ground |
 | GPIO27 | HC-SR501 | OUT | Motion output (3.3 V high) |
@@ -94,7 +94,7 @@ _Image to be added: schematic of one sensor node. The schematic tool is still op
 2. On connecting, the node publishes `online` to `envnet/<node>/status`. It also
    leaves a last-will message, so the broker publishes `offline` for it if the
    node drops off the network.
-3. Every 10 seconds the node reads the BME280 and the LDR divider and publishes
+3. Every 10 seconds the node reads the BMP280 (or BME280) and the LDR divider and publishes
    one JSON message to `envnet/<node>/telemetry`:
    ```json
    {"node": "node1", "seq": 42, "uptime_ms": 421337, "temp_c": 22.41, "rh_pct": 48.2,
@@ -129,7 +129,7 @@ Architecture: [docs/architecture.md](docs/architecture.md).
 
 - [Arduino IDE](https://www.arduino.cc/en/software) (2.x) with the Espressif ESP32 core
 - PubSubClient library by Nick O'Leary (MQTT)
-- Adafruit BME280 Library (installs Adafruit Unified Sensor and Adafruit BusIO)
+- Adafruit BMP280 Library and Adafruit BME280 Library (install Adafruit Unified Sensor and Adafruit BusIO)
 - [Mosquitto](https://mosquitto.org/download/) MQTT broker on the laptop
 - Python 3.11 or newer with `paho-mqtt` (see [coordinator/requirements.txt](coordinator/requirements.txt))
   and Streamlit (see [dashboard/requirements.txt](dashboard/requirements.txt))
@@ -185,8 +185,9 @@ on Windows), because OneDrive can corrupt a SQLite file while it is being writte
 | Node prints `state 5` | Broker requires a password | Set `MQTT_USER` / `MQTT_PASSWORD` in `secrets.h` |
 | Dashboard shows the fake nodes but not a real one | Mosquitto Windows service running in localhost-only mode, firewall, or wrong `MQTT_HOST` | `start.bat` now stops with steps if the service is in the way; otherwise check the node's Serial Monitor (115200 baud) for the MQTT `state` code |
 | Listener works on the laptop but nodes cannot connect | Firewall or different networks | Allow port 1883 on a *Private* network; keep nodes and laptop off guest Wi-Fi |
-| `BME280 not found` | Wiring, address or a BMP280 | Check SDA/SCL; the firmware tries 0x76 and 0x77; check the chip is a BME280 |
-| `temp_c` is `null` | BME280 not answering | As above |
+| `No BME280 or BMP280 found` | Wiring or solder joints | Check SDA/SCL and the header joints; the firmware tries 0x76 and 0x77 and looks again every 30 s |
+| `temp_c` is `null` | Sensor not answering | As above |
+| Humidity always shows "–" | The sensor is a BMP280 | Expected: the BMP280 has no humidity sensor |
 | Motion triggers on its own after power-on | PIR warm-up | Wait 30–60 s after powering the node |
 | Light reading stuck near 0 or 3300 mV | Divider wiring | Check the LDR and 10 kΩ resistor meet at GPIO34 |
 | No serial port in the Arduino IDE | Missing USB driver | Install the CP210x or CH340 driver, depending on the board |

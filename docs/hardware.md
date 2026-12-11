@@ -27,7 +27,7 @@ module). Pin labels, top to bottom with the USB port at the bottom:
 | D12 | D2 (onboard LED) |
 | D13 | D15 |
 | GND | GND |
-| VIN (5 V from USB, PIR supply) | 3V3 (BME280, LDR divider) |
+| VIN (5 V from USB, PIR supply) | 3V3 (BMP280, LDR divider) |
 
 The right-hand column was confirmed from a board on 2026-12-11; the left-hand
 column follows the standard DOIT V1 layout and is worth checking against the
@@ -42,10 +42,14 @@ board, so the sketch needs no changes. In the Arduino IDE, either
 - Default I²C: SDA = GPIO21, SCL = GPIO22.
 - ADC is noticeably non-linear near 0 V and 3.3 V; use 11 dB attenuation and calibration (`esp_adc_cal` / `analogReadMilliVolts`).
 
-## BME280 (I²C)
+## BMP280 / BME280 (I²C)
+- The sensors in hand are **BMP280** (temperature and pressure, no humidity),
+  confirmed 2026-12-11. A BME280 (adds humidity) is a drop-in replacement: same
+  pins, addresses and size. The firmware detects either by chip ID (BMP280 0x58,
+  BME280 0x60) and sends `rh_pct` as `null` for a BMP280.
 - Supply 3.3 V (many breakouts have a regulator and accept 3.3–5 V; check yours).
 - I²C address 0x76 or 0x77 depending on SDO.
-- Confirm it is a BME280 (chip ID 0x60), not a BMP280 (0x58, no humidity) — common mislabel.
+- The two are often mislabelled; the firmware prints which one it found at boot.
 
 ## DHT22 (alternative)
 - Single-wire digital; needs ~10 kΩ pull-up on data (often on the breakout).

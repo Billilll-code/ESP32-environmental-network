@@ -8,7 +8,7 @@ Each sketch lives in its own folder, and the folder name must match the `.ino` n
 |---|---|
 | `sensor_node/` | The 3 sensor nodes |
 
-`sensor_node` reads a BME280, an HC-SR501 PIR and an LDR divider and publishes
+`sensor_node` reads a BMP280 or BME280 (detected automatically), an HC-SR501 PIR and an LDR divider and publishes
 over MQTT. It has not been compiled or run on hardware yet, and its pin numbers
 are the proposal in [docs/architecture.md](../docs/architecture.md#nodes).
 
@@ -22,7 +22,7 @@ are the proposal in [docs/architecture.md](../docs/architecture.md#nodes).
    board and set `MQTT_HOST` to the laptop's IP address.
 5. Install these libraries with Library Manager:
    - **PubSubClient** by Nick O'Leary (MQTT)
-   - **Adafruit BME280 Library** (accept the prompt to install Adafruit Unified Sensor and Adafruit BusIO)
+   - **Adafruit BMP280 Library** and **Adafruit BME280 Library** (accept the prompt to install Adafruit Unified Sensor and Adafruit BusIO)
 
 ## Checking a node
 Open the Serial Monitor at 115200 baud. A working node prints `MQTT connected`,
