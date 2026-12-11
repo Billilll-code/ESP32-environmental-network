@@ -1,7 +1,7 @@
 # MQTT protocol
 
-_Proposal, still to be reviewed. Topic names, payload fields and intervals are
-suggestions and can change before the dashboard is written._
+_Confirmed as decision 8 in [decisions.md](decisions.md) (2026-12-11). To change
+a payload, follow [Changing the format](#changing-the-format)._
 
 ## Broker
 

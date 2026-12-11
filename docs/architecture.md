@@ -26,7 +26,7 @@ so the nodes never talk to the dashboard directly.
   still open.
 - Telemetry every 10 s, plus an immediate message when motion starts or stops.
 - Power: USB. Battery and deep sleep are TBD.
-- Pin assignment (tested on one node 2026-12-11; to be confirmed as a decision):
+- Pin assignment (decision 8, in [decisions.md](decisions.md)):
 
   | Signal | ESP32 pin | Why |
   |---|---|---|

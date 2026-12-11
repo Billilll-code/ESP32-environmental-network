@@ -22,6 +22,23 @@ Suggested next steps.
 
 ---
 
+## 2026-12-11, Julian, Record SQLite, topics and pins as decisions
+
+### Overview
+SQLite, the MQTT topics and the node pins are now settled decisions, and the
+transport decision has its full reasons from the research note.
+- `docs/decisions.md`: decision 5 reasons expanded; new decisions 7 (SQLite) and 8 (topics and pins)
+- `docs/open-questions.md`: questions 1 and 7 removed
+- `docs/architecture.md`, `docs/protocol.md`, `research/README.md`: point to the decisions
+- `images/physical-circuit.png`: was a 3.5 MB JPEG with a .png name and the phone's location in its metadata; now a real PNG, 1600 px wide, with no metadata
+
+### Bugs
+None.
+
+### Next steps
+- Build nodes 2 and 3
+- Design a housing for the nodes (open question 8)
+
 ## 2026-12-11, Julian, Link the README images
 
 ### Overview
