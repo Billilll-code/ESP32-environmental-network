@@ -36,11 +36,15 @@ be tested before the hardware is soldered. Streamlit recorded as decision 6.
 - `.streamlit/config.toml`: new, turns off Streamlit's usage statistics
 - `start.bat`, `start-demo.bat`, `stop.bat`: new, start and stop everything with one double-click on Windows
 - `.gitattributes`: keep Windows line endings in `.bat` files
+- `docs/hardware.md`, `README.md`, `firmware/sensor_node/sensor_node.ino`: boards identified as the 30-pin DOIT ESP32 DevKit V1; pinout added, no pin changes needed
+- `start.bat`: refuses to reuse the Mosquitto Windows service when it only listens on localhost, which blocked the real node (MQTT state -2)
 - `README.md`, `coordinator/README.md`, `dashboard/README.md`, `tests/README.md`: how to run it
 - `docs/architecture.md`, `docs/protocol.md`, `docs/decisions.md`, `docs/open-questions.md`, `research/README.md`: updated
 
 ### Bugs
-None known. Tested end to end with Mosquitto, the ingest service, three
+- Real node could not connect (MQTT state -2): `start.bat` reused the Mosquitto Windows service, which only listens on localhost. Fixed in `start.bat`.
+
+Tested end to end with Mosquitto, the ingest service, three
 simulated nodes and the dashboard; stopping the simulated nodes shows them as
 offline through the broker's last-will message.
 

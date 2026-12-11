@@ -7,6 +7,34 @@ The proposed pin assignment that follows from these constraints is in
 [architecture.md](architecture.md#nodes).
 
 ## ESP32-WROOM-32 DevKit
+
+The boards in use are the **30-pin DOIT ESP32 DevKit V1** layout (ESP32-WROOM-32
+module). Pin labels, top to bottom with the USB port at the bottom:
+
+| Left side | Right side |
+|---|---|
+| EN | D23 |
+| VP (GPIO36) | D22 (I2C SCL) |
+| VN (GPIO39) | TX0 |
+| D34 (LDR) | RX0 |
+| D35 | D21 (I2C SDA) |
+| D32 | D19 |
+| D33 | D18 |
+| D25 | D5 |
+| D26 | D17 (TX2) |
+| D27 (PIR) | D16 (RX2) |
+| D14 | D4 |
+| D12 | D2 (onboard LED) |
+| D13 | D15 |
+| GND | GND |
+| VIN (5 V from USB, PIR supply) | 3V3 (BME280, LDR divider) |
+
+The right-hand column was confirmed from a board on 2026-12-11; the left-hand
+column follows the standard DOIT V1 layout and is worth checking against the
+silkscreen. Every pin the firmware uses (21, 22, 27, 34) and VIN exist on this
+board, so the sketch needs no changes. In the Arduino IDE, either
+**ESP32 Dev Module** or **DOIT ESP32 DEVKIT V1** works as the board type.
+
 - GPIO is **3.3 V only** and not 5 V tolerant.
 - Use **ADC1 pins (GPIO32–39)** for analog sensors. ADC2 cannot be read while Wi-Fi is on.
 - GPIO34–39 are input-only and have no internal pull-ups.

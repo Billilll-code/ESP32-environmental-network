@@ -44,7 +44,7 @@ Every node carries the full sensor set, so sensors are needed in threes.
 
 | Component | Quantity | Purpose |
 | --- | --- | --- |
-| ESP32 dev board (ESP32-WROOM-32 DevKit) | 3 (+1 spare) | Microcontroller and Wi-Fi, one per node |
+| ESP32 dev board (30-pin DOIT ESP32 DevKit V1, ESP32-WROOM-32) | 3 (+1 spare) | Microcontroller and Wi-Fi, one per node |
 | BME280 breakout (or DHT22) | 3 | Temperature and humidity; BME280 also gives pressure |
 | HC-SR501 PIR motion sensor | 3 | Motion detection |
 | LDR + 10 kΩ resistor (or MQ-2 gas sensor) | 3 | Light level; LDR is simpler to start |

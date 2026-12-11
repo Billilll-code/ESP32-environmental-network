@@ -3,7 +3,8 @@
 // Topics and payloads: docs/protocol.md.
 //
 // Arduino IDE: the folder name must match this .ino file's name.
-// Board: "ESP32 Dev Module" (esp32 core by Espressif).
+// Board: "ESP32 Dev Module" or "DOIT ESP32 DEVKIT V1" (esp32 core by Espressif).
+// Wiring is for the 30-pin DOIT DevKit V1 layout, see docs/hardware.md.
 // Libraries (Library Manager): PubSubClient (Nick O'Leary),
 //   Adafruit BME280 Library (installs Adafruit Unified Sensor and BusIO too).
 
