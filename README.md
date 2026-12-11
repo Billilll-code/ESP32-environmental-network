@@ -150,7 +150,15 @@ Architecture: [docs/architecture.md](docs/architecture.md).
 
 ### Usage
 
-Start the broker on the laptop, then, from the repository root, start the
+**One click (Windows):** double-click `start.bat` in the repository folder. It
+starts the Mosquitto broker, the ingest service and the dashboard, each in its
+own window, installs the Python packages the first time, and opens the
+dashboard in the browser. `start-demo.bat` does the same plus three simulated
+nodes, for testing without hardware. `stop.bat` closes them all again. For a
+desktop shortcut, right-click `start.bat` → *Show more options* → *Send to* →
+*Desktop (create shortcut)*.
+
+**By hand:** start the broker on the laptop, then, from the repository root, start the
 ingest service (stores every reading) and the dashboard, each in its own
 terminal:
 
@@ -186,6 +194,7 @@ on Windows), because OneDrive can corrupt a SQLite file while it is being writte
 
 ```
 firmware/sensor_node/   Sensor node sketch (Arduino IDE)
+start.bat               Starts broker, ingest and dashboard (start-demo.bat adds simulated nodes, stop.bat stops all)
 coordinator/            Laptop side: Mosquitto config, ingest service, SQLite schema
 dashboard/              Streamlit dashboard that displays the readings
 hardware/schematics/    Circuit schematics, breadboard layouts, datasheets

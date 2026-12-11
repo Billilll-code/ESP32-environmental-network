@@ -34,6 +34,8 @@ be tested before the hardware is soldered. Streamlit recorded as decision 6.
 - `dashboard/app.py`, `queries.py`, `requirements.txt`: new
 - `tests/test_ingest.py`: new, 14 tests using recorded messages
 - `.streamlit/config.toml`: new, turns off Streamlit's usage statistics
+- `start.bat`, `start-demo.bat`, `stop.bat`: new, start and stop everything with one double-click on Windows
+- `.gitattributes`: keep Windows line endings in `.bat` files
 - `README.md`, `coordinator/README.md`, `dashboard/README.md`, `tests/README.md`: how to run it
 - `docs/architecture.md`, `docs/protocol.md`, `docs/decisions.md`, `docs/open-questions.md`, `research/README.md`: updated
 
@@ -46,6 +48,7 @@ offline through the broker's last-will message.
 - Confirm SQLite as the storage decision (open question 1)
 - Test with the real sensor nodes once the BME280 is soldered
 - Run the ingest service automatically when the laptop starts
+- Try `start.bat` on the laptop (written without a Windows machine to test on)
 
 ## 2026-11-30, Julian, Add dashboard framework research
 
