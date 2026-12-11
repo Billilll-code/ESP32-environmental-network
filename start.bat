@@ -30,21 +30,36 @@ if errorlevel 1 (
     )
 )
 
-rem ---- 1. Broker: skip if something already listens on port 1883 ----
-netstat -an | findstr /r /c:":1883 .*LISTENING" >nul
-if errorlevel 1 (
-    if not exist "%ProgramFiles%\mosquitto\mosquitto.exe" (
-        echo Mosquitto not found in "%ProgramFiles%\mosquitto". See coordinator\README.md.
-        pause
-        exit /b 1
-    )
-    start "envnet broker" /d coordinator "%ProgramFiles%\mosquitto\mosquitto.exe" -c mosquitto.conf -v
-    timeout /t 2 /nobreak >nul
-) else (
-    echo A broker is already running on port 1883, using it.
-    echo If nodes cannot connect, it may be the Mosquitto Windows service in
-    echo localhost-only mode: see coordinator\README.md.
+rem ---- 1. Broker ----
+rem A broker reachable from the LAN (0.0.0.0:1883) is reused. One that listens
+rem only on 127.0.0.1 is the Mosquitto Windows service with its default config:
+rem the nodes cannot reach it, so stop with instructions instead of using it.
+netstat -an | findstr /r /c:"0\.0\.0\.0:1883 .*LISTENING" >nul
+if not errorlevel 1 (
+    echo A broker is already listening on the network on port 1883, using it.
+    goto broker_ready
 )
+netstat -an | findstr /r /c:"127\.0\.0\.1:1883 .*LISTENING" >nul
+if not errorlevel 1 (
+    echo.
+    echo  The Mosquitto Windows service is running in localhost-only mode, so
+    echo  the sensor nodes cannot connect to it. Stop it once and keep it off:
+    echo    1. Press Win+R, type services.msc, press Enter
+    echo    2. Find "Mosquitto Broker", right-click, Properties
+    echo    3. Startup type: Manual, then click Stop, then OK
+    echo  Then run start.bat again.
+    echo.
+    pause
+    exit /b 1
+)
+if not exist "%ProgramFiles%\mosquitto\mosquitto.exe" (
+    echo Mosquitto not found in "%ProgramFiles%\mosquitto". See coordinator\README.md.
+    pause
+    exit /b 1
+)
+start "envnet broker" /d coordinator "%ProgramFiles%\mosquitto\mosquitto.exe" -c mosquitto.conf -v
+timeout /t 2 /nobreak >nul
+:broker_ready
 
 rem ---- 2. Ingest service ----
 start "envnet ingest" /d coordinator %PY% ingest.py

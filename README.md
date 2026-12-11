@@ -183,6 +183,7 @@ on Windows), because OneDrive can corrupt a SQLite file while it is being writte
 | Node never connects to Wi-Fi | 5 GHz network or wrong password | The ESP32 only supports 2.4 GHz; check `WIFI_SSID` and `WIFI_PASSWORD` |
 | Node prints `MQTT connect failed, state -2` | Broker unreachable | Check `MQTT_HOST`, that Mosquitto runs with `-c mosquitto.conf`, and the firewall rule |
 | Node prints `state 5` | Broker requires a password | Set `MQTT_USER` / `MQTT_PASSWORD` in `secrets.h` |
+| Dashboard shows the fake nodes but not a real one | Mosquitto Windows service running in localhost-only mode, firewall, or wrong `MQTT_HOST` | `start.bat` now stops with steps if the service is in the way; otherwise check the node's Serial Monitor (115200 baud) for the MQTT `state` code |
 | Listener works on the laptop but nodes cannot connect | Firewall or different networks | Allow port 1883 on a *Private* network; keep nodes and laptop off guest Wi-Fi |
 | `BME280 not found` | Wiring, address or a BMP280 | Check SDA/SCL; the firmware tries 0x76 and 0x77; check the chip is a BME280 |
 | `temp_c` is `null` | BME280 not answering | As above |
