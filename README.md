@@ -21,8 +21,7 @@ live Python dashboard. Each node represents a different room.
 
 ## Physical Circuit
 
-<!-- ![One sensor node on a breadboard](images/physical-circuit.png) -->
-_Image to be added: photo of one assembled sensor node._
+![One sensor node on a breadboard](images/physical-circuit.png)
 
 ## System Overview
 
@@ -33,8 +32,7 @@ _Image to be added: photo of one assembled sensor node._
                                                     [Browser] <── [Streamlit dashboard]
 ```
 
-<!-- ![System overview diagram](images/system-overview.png) -->
-_Image to be added: system overview diagram._
+![System overview diagram](images/system-overview.png)
 
 ## Hardware Components
 
@@ -82,18 +80,15 @@ and the board's full pinout too.
 
 ## Circuit Diagram
 
-<!-- ![Circuit diagram of one sensor node](images/circuit-diagram.png) -->
-_Image to be added: breadboard or circuit diagram of one sensor node._
+![Circuit diagram of one sensor node](images/circuit-diagram.png)
 
 ### Schematic View
 
-<!-- ![Schematic of one sensor node](images/schematic.png) -->
-_Image to be added: schematic of one sensor node. The schematic tool is still open._
+![Schematic of one sensor node](images/schematic.png)
 
 ## Dashboard
 
-<!-- ![Dashboard Live page](images/dashboard-live.png) -->
-_Image to be added: screenshot of the dashboard's Live page with real readings._
+![Dashboard Live page](images/dashboard-live.png)
 
 The dashboard has three pages:
 - **Live:** one card for each node heard from in the last 15 minutes, refreshed every 2 s

@@ -22,6 +22,20 @@ Suggested next steps.
 
 ---
 
+## 2026-12-11, Julian, Link the README images
+
+### Overview
+Turned on the image links in the README and listed the expected file names, so
+pictures show up as soon as they are saved in `images/`.
+- `README.md`: image links uncommented, placeholder notes removed
+- `images/README.md`: new, file names and what each image shows
+
+### Bugs
+The images show as broken links until the files are added.
+
+### Next steps
+- Add the five images to `images/`
+
 ## 2026-12-11, Julian, Run on real hardware and tidy up the repository
 
 ### Overview
