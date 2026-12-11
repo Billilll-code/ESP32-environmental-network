@@ -7,6 +7,10 @@ rem Run "start.bat demo" (or start-demo.bat) to also start the simulated nodes.
 setlocal
 cd /d "%~dp0"
 
+rem Demo mode keeps simulated readings in a separate database, so they never
+rem mix with real ones.
+if /i "%~1"=="demo" if defined LOCALAPPDATA set "ENVNET_DB=%LOCALAPPDATA%\envnet\demo.db"
+
 rem ---- Find Python: a .venv in the repository first, then the py launcher ----
 set "PY="
 if exist ".venv\Scripts\python.exe" set "PY=%CD%\.venv\Scripts\python.exe"

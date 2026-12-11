@@ -3,7 +3,7 @@
 Research notes to support the circuit design. These are datasheet-level
 constraints, not design decisions — verify against the specific modules bought.
 
-The proposed pin assignment that follows from these constraints is in
+The pin assignment that follows from these constraints is in
 [architecture.md](architecture.md#nodes).
 
 ## ESP32-WROOM-32 DevKit
@@ -50,6 +50,10 @@ board, so the sketch needs no changes. In the Arduino IDE, either
 - Supply 3.3 V (many breakouts have a regulator and accept 3.3–5 V; check yours).
 - I²C address 0x76 or 0x77 depending on SDO.
 - The two are often mislabelled; the firmware prints which one it found at boot.
+- On 6-pin boards (VCC, GND, SCL, SDA, CSB, SDO), tie **CSB to 3V3** for I²C and
+  **SDO to GND** for address 0x76. The chip reads CSB at power-up: if it is low
+  or floating it starts in SPI mode and never answers on I²C, and a reset is not
+  enough to change that, only a power cycle.
 
 ## DHT22 (alternative)
 - Single-wire digital; needs ~10 kΩ pull-up on data (often on the breakout).

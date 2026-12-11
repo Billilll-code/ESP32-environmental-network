@@ -22,6 +22,39 @@ Suggested next steps.
 
 ---
 
+## 2026-12-11, Julian, Run on real hardware and tidy up the repository
+
+### Overview
+Changes from bringing up the first real node, plus a review of the whole
+repository. The node runs on a 30-pin DOIT ESP32 DevKit V1 with a BMP280 (the
+sensors turned out to be BMP280, not BME280: no humidity).
+- `start.bat`, `start-demo.bat`, `stop.bat`: new; start and stop broker, ingest and dashboard with one double-click. Demo mode uses its own database
+- `.gitattributes`: keep Windows line endings in `.bat` files
+- `firmware/sensor_node/sensor_node.ino`: detects a BMP280 or BME280 and sends `rh_pct` as `null` for a BMP280; looks for a missing sensor again every 30 s
+- `dashboard/app.py`: one card per node heard from in the last 15 minutes, three to a row; older nodes are listed with a toggle to show them; charts with no data (humidity on a BMP280) are left out
+- `coordinator/ingest.py`: a retained status the broker replays is not stored again
+- `coordinator/fake_nodes.py`: clears its retained status when it stops; stops cleanly on SIGTERM
+- `coordinator/set_room.py`: `--remove` deletes a node and its readings
+- `tests/test_ingest.py`: 2 new tests (16 in total)
+- `docs/hardware.md`: board pinout; BMP280 notes, including CSB and SDO wiring
+- `README.md`: status, system overview, wiring (BMP280, CSB, SDO), dashboard section, next steps (including a node housing), troubleshooting
+- `docs/architecture.md`, `docs/open-questions.md`, `docs/protocol.md`, `firmware/README.md`, `coordinator/README.md`, `dashboard/README.md`, `hardware/schematics/README.md`: brought up to date
+
+### Bugs
+- Node could not connect (MQTT state -2): the Mosquitto Windows service was
+  running in localhost-only mode and `start.bat` reused it. `start.bat` now
+  stops with instructions when it finds that service.
+- BMP280 not found: the firmware only looked for a BME280 (fixed), and the
+  6-pin board needs CSB tied to 3V3 for I²C (documented).
+- Simulated nodes stayed on the Live page after testing: fixed by the demo
+  database, the retained-status cleanup and the 15-minute card rule.
+
+### Next steps
+- Build nodes 2 and 3
+- Design a housing for the nodes (open question 8)
+- Draw the schematic and add the README images
+- Confirm SQLite, the pins and the topic layout as decisions (open questions 1 and 7)
+
 ## 2026-12-11, Julian, Add SQLite storage and Streamlit dashboard
 
 ### Overview
@@ -34,20 +67,11 @@ be tested before the hardware is soldered. Streamlit recorded as decision 6.
 - `dashboard/app.py`, `queries.py`, `requirements.txt`: new
 - `tests/test_ingest.py`: new, 14 tests using recorded messages
 - `.streamlit/config.toml`: new, turns off Streamlit's usage statistics
-- `start.bat`, `start-demo.bat`, `stop.bat`: new, start and stop everything with one double-click on Windows
-- `.gitattributes`: keep Windows line endings in `.bat` files
-- `docs/hardware.md`, `README.md`, `firmware/sensor_node/sensor_node.ino`: boards identified as the 30-pin DOIT ESP32 DevKit V1; pinout added, no pin changes needed
-- `firmware/sensor_node/sensor_node.ino`: detects a BMP280 or a BME280 (the sensors in hand turned out to be BMP280, no humidity) and sends `rh_pct` as `null` for a BMP280; looks for a missing sensor again every 30 s, so one connected after boot is picked up without a reset. Needs the Adafruit BMP280 Library too
-- `dashboard/app.py`: leaves out a chart with no readings, such as humidity with a BMP280
-- `README.md`, `docs/`, `firmware/README.md`: BMP280 documented; open question 3 is now about humidity
-- `start.bat`: refuses to reuse the Mosquitto Windows service when it only listens on localhost, which blocked the real node (MQTT state -2)
 - `README.md`, `coordinator/README.md`, `dashboard/README.md`, `tests/README.md`: how to run it
 - `docs/architecture.md`, `docs/protocol.md`, `docs/decisions.md`, `docs/open-questions.md`, `research/README.md`: updated
 
 ### Bugs
-- Real node could not connect (MQTT state -2): `start.bat` reused the Mosquitto Windows service, which only listens on localhost. Fixed in `start.bat`.
-
-Tested end to end with Mosquitto, the ingest service, three
+None known. Tested end to end with Mosquitto, the ingest service, three
 simulated nodes and the dashboard; stopping the simulated nodes shows them as
 offline through the broker's last-will message.
 
@@ -55,7 +79,6 @@ offline through the broker's last-will message.
 - Confirm SQLite as the storage decision (open question 1)
 - Test with the real sensor nodes once the BME280 is soldered
 - Run the ingest service automatically when the laptop starts
-- Try `start.bat` on the laptop (written without a Windows machine to test on)
 
 ## 2026-11-30, Julian, Add dashboard framework research
 

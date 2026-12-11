@@ -4,7 +4,9 @@ Publishes the same topics and payloads as firmware/sensor_node (see
 docs/protocol.md): a retained "online" status, telemetry every 10 s, and a
 motion message whenever the simulated PIR changes. Values drift slowly, a
 reading is occasionally dropped to test lost-message detection, and stopping
-the script makes the broker publish "offline" through each node's last will.
+the script makes the broker publish "offline" through each node's last will,
+then clears the retained status, so simulated nodes do not reappear when the
+real system starts later.
 
 Usage:
     python fake_nodes.py                         # node1..node3, every 10 s
@@ -112,6 +114,15 @@ def main():
         for node in nodes:
             node.client.loop_stop()
             node.client.socket().close()
+        time.sleep(1)  # let the broker publish each last will
+        cleaner = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="fake-cleanup")
+        cleaner.connect(args.host, args.port)
+        cleaner.loop_start()
+        for node in nodes:
+            # An empty retained message deletes the broker's retained status.
+            cleaner.publish(node.topic("status"), b"", qos=1, retain=True).wait_for_publish(2)
+        cleaner.loop_stop()
+        cleaner.disconnect()
 
 
 if __name__ == "__main__":

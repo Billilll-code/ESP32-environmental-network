@@ -1,16 +1,15 @@
 # ESP32 Environmental Sensor Network
 
 A small wireless sensor network. Three ESP32 sensor nodes each read temperature,
-humidity, pressure, motion and light, and send their readings over Wi-Fi to a
-laptop. The laptop runs an MQTT broker, stores the readings and shows them on a
+pressure, motion and light, and send their readings over Wi-Fi to a laptop. The laptop runs an MQTT broker, stores the readings and shows them on a
 live Python dashboard. Each node represents a different room.
 
-> **Status:** early setup. Transport is decided (Wi-Fi + MQTT, Mosquitto on the
-> laptop). A first sensor node sketch and the broker config exist but have not
-> been tested on hardware yet. Readings are stored in SQLite and shown on a
-> Streamlit dashboard, both tested with simulated nodes. Circuit design is still
-> open. See
-> [docs/decisions.md](docs/decisions.md) and [docs/open-questions.md](docs/open-questions.md).
+> **Status:** working prototype. One sensor node on a breadboard sends
+> temperature, pressure, light and motion to the laptop, which stores them in
+> SQLite and shows them on a Streamlit dashboard (tested 2026-12-11). Next: build
+> the other two nodes, draw the schematic and design a housing. See
+> [Next Steps](#next-steps), [docs/decisions.md](docs/decisions.md) and
+> [docs/open-questions.md](docs/open-questions.md).
 
 ## Features
 
@@ -29,10 +28,9 @@ _Image to be added: photo of one assembled sensor node._
 
 ```
 [Node 1] ─┐
-[Node 2] ─┼── Wi-Fi / MQTT ──> [Laptop: Mosquitto broker] ──> [Python coordinator + dashboard]
-[Node 3] ─┘                                                              │
-                                                                         ▼
-                                                           [storage: SQLite proposed]
+[Node 2] ─┼── Wi-Fi / MQTT ──> [Laptop: Mosquitto broker] ──> [ingest.py] ──> [SQLite]
+[Node 3] ─┘                                                                     │
+                                                    [Browser] <── [Streamlit dashboard]
 ```
 
 <!-- ![System overview diagram](images/system-overview.png) -->
@@ -58,8 +56,9 @@ Every node carries the full sensor set, so sensors are needed in threes.
 
 ## Wiring
 
-Per node. _These pins are a proposal and still to be confirmed in the circuit
-design._ The reasons behind them are in [docs/hardware.md](docs/hardware.md).
+Per node, for the 30-pin DOIT ESP32 DevKit V1. Tested on one node on
+2026-12-11. The reasons behind each pin are in [docs/hardware.md](docs/hardware.md),
+and the board's full pinout too.
 
 | ESP32 Pin | Component | Component Pin | Function |
 | --- | --- | --- | --- |
@@ -67,6 +66,8 @@ design._ The reasons behind them are in [docs/hardware.md](docs/hardware.md).
 | GND | BMP280 | GND | Ground |
 | GPIO21 | BMP280 | SDA | I²C data |
 | GPIO22 | BMP280 | SCL | I²C clock |
+| 3V3 | BMP280 | CSB | Selects I²C (6-pin boards only) |
+| GND | BMP280 | SDO | I²C address 0x76 (6-pin boards only) |
 | VIN (5 V) | HC-SR501 | VCC | Power (needs 4.5–20 V) |
 | GND | HC-SR501 | GND | Ground |
 | GPIO27 | HC-SR501 | OUT | Motion output (3.3 V high) |
@@ -75,7 +76,9 @@ design._ The reasons behind them are in [docs/hardware.md](docs/hardware.md).
 | GND | LDR divider | Bottom leg | Ground |
 
 > ESP32 pins are 3.3 V only. Analog sensors must use an ADC1 pin (GPIO32–39),
-> because ADC2 pins cannot be read while Wi-Fi is on.
+> because ADC2 pins cannot be read while Wi-Fi is on. On a 6-pin BMP280 board,
+> CSB must be high at power-up or the sensor starts in SPI mode and does not
+> answer on I²C.
 
 ## Circuit Diagram
 
@@ -86,6 +89,18 @@ _Image to be added: breadboard or circuit diagram of one sensor node._
 
 <!-- ![Schematic of one sensor node](images/schematic.png) -->
 _Image to be added: schematic of one sensor node. The schematic tool is still open._
+
+## Dashboard
+
+<!-- ![Dashboard Live page](images/dashboard-live.png) -->
+_Image to be added: screenshot of the dashboard's Live page with real readings._
+
+The dashboard has three pages:
+- **Live:** one card for each node heard from in the last 15 minutes, refreshed every 2 s
+- **History:** temperature, pressure, light (and humidity with a BME280) over 1 hour to 7 days, motion events, and a CSV download
+- **Health:** lost messages, reboots, online/offline changes and Wi-Fi signal
+
+Details: [dashboard/README.md](dashboard/README.md).
 
 ## How It Works
 
@@ -183,14 +198,23 @@ on Windows), because OneDrive can corrupt a SQLite file while it is being writte
 | Node never connects to Wi-Fi | 5 GHz network or wrong password | The ESP32 only supports 2.4 GHz; check `WIFI_SSID` and `WIFI_PASSWORD` |
 | Node prints `MQTT connect failed, state -2` | Broker unreachable | Check `MQTT_HOST`, that Mosquitto runs with `-c mosquitto.conf`, and the firewall rule |
 | Node prints `state 5` | Broker requires a password | Set `MQTT_USER` / `MQTT_PASSWORD` in `secrets.h` |
-| Dashboard shows the fake nodes but not a real one | Mosquitto Windows service running in localhost-only mode, firewall, or wrong `MQTT_HOST` | `start.bat` now stops with steps if the service is in the way; otherwise check the node's Serial Monitor (115200 baud) for the MQTT `state` code |
 | Listener works on the laptop but nodes cannot connect | Firewall or different networks | Allow port 1883 on a *Private* network; keep nodes and laptop off guest Wi-Fi |
-| `No BME280 or BMP280 found` | Wiring or solder joints | Check SDA/SCL and the header joints; the firmware tries 0x76 and 0x77 and looks again every 30 s |
+| `No BME280 or BMP280 found` | Wiring, solder joints, or CSB low | Check SDA/SCL and the header joints; on a 6-pin board tie CSB to 3V3 and power-cycle. Run an I²C scan to confirm the sensor answers at 0x76 or 0x77 |
+| Node prints `MQTT connect failed, state -2` and `netstat -an \| findstr 1883` shows only `127.0.0.1:1883` | Mosquitto Windows service running in localhost-only mode | Stop the "Mosquitto Broker" service and set it to Manual, then use `start.bat` |
+| Dashboard shows old or simulated nodes | Nodes seen earlier are kept in the database | Only nodes heard from in the last 15 minutes get a card; delete one with `python coordinator/set_room.py --remove node2` |
 | `temp_c` is `null` | Sensor not answering | As above |
 | Humidity always shows "–" | The sensor is a BMP280 | Expected: the BMP280 has no humidity sensor |
 | Motion triggers on its own after power-on | PIR warm-up | Wait 30–60 s after powering the node |
 | Light reading stuck near 0 or 3300 mV | Divider wiring | Check the LDR and 10 kΩ resistor meet at GPIO34 |
 | No serial port in the Arduino IDE | Missing USB driver | Install the CP210x or CH340 driver, depending on the board |
+
+## Next Steps
+
+- [ ] Build nodes 2 and 3 and give each its own `NODE_ID`
+- [ ] Draw the schematic (tool still to choose, see open question 6)
+- [ ] Design a housing for the nodes: ventilated so the BMP280 reads room air, a window for the LDR, the PIR dome facing out, and access to the USB port (open question 8)
+- [ ] Decide on humidity: keep the BMP280, swap to BME280, or add a humidity sensor (open question 3)
+- [ ] Start the ingest service automatically when the laptop starts
 
 ## Repository Layout
 

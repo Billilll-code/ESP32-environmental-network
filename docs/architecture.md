@@ -9,8 +9,9 @@ _Sections marked TBD depend on [open-questions.md](open-questions.md)._
 [Node 2] ─┼── Wi-Fi ── MQTT ──> [ Mosquitto broker :1883 ]
 [Node 3] ─┘   (PubSubClient)          │  envnet/#
                                        ▼
-                             [ Python coordinator / dashboard ] ──> [storage: SQLite, proposed]
-                                   (paho-mqtt)
+                             [ ingest.py (paho-mqtt) ] ──> [ SQLite ]
+                                                                │
+                                        [ Browser ] <── [ Streamlit dashboard ]
 ```
 
 All devices join the same Wi-Fi network. Each node publishes its readings to
@@ -25,7 +26,7 @@ so the nodes never talk to the dashboard directly.
   still open.
 - Telemetry every 10 s, plus an immediate message when motion starts or stops.
 - Power: USB. Battery and deep sleep are TBD.
-- Proposed pin assignment (to be confirmed in the circuit design):
+- Pin assignment (tested on one node 2026-12-11; to be confirmed as a decision):
 
   | Signal | ESP32 pin | Why |
   |---|---|---|
@@ -53,9 +54,9 @@ Topics and payloads: [protocol.md](protocol.md).
 Runs on the laptop. It has two parts:
 - **Mosquitto**, which receives messages from the nodes and passes them on.
   Setup: [coordinator/README.md](../coordinator/README.md).
-- **Python code** that subscribes to `envnet/#`, timestamps each message, and
-  passes it to storage and the dashboard. This can be part of the dashboard
-  process rather than a separate program.
+- **`ingest.py`**, a separate program that subscribes to `envnet/#`, stamps
+  each message with the laptop's time and writes it to SQLite. It keeps
+  recording while the dashboard is closed. `start.bat` starts both.
 
 The laptop needs a fixed LAN IP address so that the nodes can find the broker.
 
